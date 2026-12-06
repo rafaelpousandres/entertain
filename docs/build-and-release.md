@@ -138,6 +138,17 @@ workflow `ios-testflight` de `codemagic.yaml`, sempre engegat **a mà**.
 
 - **Flutter fixat a 3.44.6** al workflow. Si es canvia la versió local, cal
   canviar-la també allà.
+- **Xcode fixat a 26.6** (mai `latest`): a finals de novembre del 2026
+  Codemagic va moure `latest` a Xcode 27.2 i el build 4 (1.0.35) va fallar en
+  arxivar. Passar a 27.x és una passada pròpia i deliberada. El primer pas del
+  workflow comprova la versió, i un test (`ios_build_pinning_test.dart`) impedeix
+  tornar a `latest`.
+- **Pods al mínim de l'app:** el `post_install` del `Podfile` puja a 15.0 tots
+  els pods que declaren un deployment target inferior (9.0 / 13.0).
+- **Si el build falla:** el pas «Build the signed IPA» imprimeix els errors
+  reals de `xcodebuild` (el resum de flutter els amaga) i desa el log verbós,
+  amb la clau de Supabase esborrada, com a artefacte
+  (`/tmp/xcodebuild_logs/flutter_build_ipa.log`).
 - **Número de build d'iOS:** és el comptador de builds del projecte a Codemagic
   (`PROJECT_BUILD_NUMBER`), independent del `versionCode` d'Android. El nom de
   versió surt del `pubspec.yaml`, com a Android.

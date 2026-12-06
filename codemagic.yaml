@@ -27,7 +27,12 @@ workflows:
       # Package Manager vs CocoaPods) depends on the Flutter version, and the
       # iOS project was generated and analysed with exactly this one.
       flutter: 3.44.6
-      xcode: latest
+      # Pinned (never "latest"): on Codemagic `latest` moved to Xcode 27.2 at
+      # the end of November 2026 and build 4 (1.0.35) failed to archive with
+      # it, while builds 1–3 (1.0.33/1.0.34) had passed on Xcode 26. 26.6 is
+      # the newest stable 26.x on mac_mini_m2. Move to 27.x deliberately, in
+      # its own pass, once Flutter and the plugins are known to build with it.
+      xcode: 26.6
       cocoapods: default
       groups:
         - entertain_ios_signing
@@ -48,6 +53,10 @@ workflows:
           flutter --version
           flutter --version | grep -q "Flutter 3.44.6" || {
             echo "ERROR: expected Flutter 3.44.6"; exit 1;
+          }
+          xcodebuild -version
+          xcodebuild -version | grep -q "^Xcode 26\.6" || {
+            echo "ERROR: expected Xcode 26.6 (see environment.xcode)"; exit 1;
           }
           # Fail closed: without these the app builds but cannot reach its
           # backend, and nothing else would flag it.
@@ -85,14 +94,47 @@ workflows:
       - name: Build the signed IPA
         script: |
           set -e
+          set -o pipefail
           # iOS build number = Codemagic's project build counter, independent
           # of Android's versionCode. The version name comes from pubspec.yaml.
           # Pods are installed and Swift packages resolved by this command.
-          flutter build ipa --release \
-            --build-number="$PROJECT_BUILD_NUMBER" \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
-            --export-options-plist=/Users/builder/export_options.plist
+          #
+          # Verbose output goes to a log (kept as an artifact). flutter's own
+          # summary hides xcodebuild's errors ("Encountered error while
+          # archiving"), so on failure the real compiler/linker errors are
+          # printed here before the step fails.
+          mkdir -p /tmp/xcodebuild_logs
+          LOG=/tmp/xcodebuild_logs/flutter_build_ipa.log
+          # The verbose log echoes the --dart-define values. Codemagic masks
+          # secure variables in the console, not inside artifact files, so the
+          # key is scrubbed from the log before anything prints or keeps it.
+          redact_log() {
+            python3 - "$LOG" <<'PY'
+          import os, sys
+          path = sys.argv[1]
+          text = open(path, encoding="utf-8", errors="replace").read()
+          key = os.environ.get("SUPABASE_ANON_KEY", "")
+          if key:
+              text = text.replace(key, "[SUPABASE_ANON_KEY redacted]")
+          open(path, "w", encoding="utf-8").write(text)
+          PY
+          }
+          if ! flutter build ipa --release --verbose \
+              --build-number="$PROJECT_BUILD_NUMBER" \
+              --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+              --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+              --export-options-plist=/Users/builder/export_options.plist \
+              > "$LOG" 2>&1; then
+            redact_log
+            echo "=== flutter build ipa FAILED — xcodebuild errors ==="
+            grep -nE "(error:|fatal error|\*\* (ARCHIVE|BUILD) FAILED|ld: |clang: error|The following build commands failed)" "$LOG" | head -80 || true
+            echo "=== last 120 lines of the verbose log ==="
+            tail -n 120 "$LOG"
+            exit 1
+          fi
+          redact_log
+          # Success: keep the console readable, the full log stays an artifact.
+          tail -n 40 "$LOG"
 
       - name: Verify the version written into the built app
         script: |
