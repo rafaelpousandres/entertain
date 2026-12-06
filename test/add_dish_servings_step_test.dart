@@ -20,7 +20,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// BEFORE the dish lands, pre-filled with the format-dependent default.
 
 class _FakeEventsRepository extends EventsRepository {
-  _FakeEventsRepository()
+  _FakeEventsRepository(this.format)
     : super(
         SupabaseClient(
           'http://localhost',
@@ -29,7 +29,12 @@ class _FakeEventsRepository extends EventsRepository {
         ),
       );
 
+  final EventFormat format;
   final List<({String dishId, int? servings})> added = [];
+
+  // Spec 036: the servings step reads the event from the server.
+  @override
+  Future<Event> fetchEvent(String id) async => _event(format);
 
   @override
   Future<void> addDishToEvent({
@@ -65,7 +70,7 @@ Future<_FakeEventsRepository> _openPicker(
   required EventFormat format,
   List<EventDish> inMenu = const [],
 }) async {
-  final fake = _FakeEventsRepository();
+  final fake = _FakeEventsRepository(format);
   final router = GoRouter(
     initialLocation: '/menu',
     routes: [

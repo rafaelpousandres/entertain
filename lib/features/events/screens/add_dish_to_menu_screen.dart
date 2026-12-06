@@ -103,12 +103,25 @@ class _AddDishToMenuScreenState extends ConsumerState<AddDishToMenuScreen> {
 
   /// The servings step (Spec 034 §A1). Returns null when the user backs out.
   Future<int?> _askServings(Dish dish, {required bool alreadyInMenu}) async {
-    // The event drives the default; if it cannot be read, fall back to the
-    // dish's own servings rather than blocking the add.
+    // The event drives the default. Spec 036 §A2: in "confirmed guests" mode
+    // the headcount is recomputed by the database whenever the guest list or
+    // the event changes, so the proposal reads the event FROM THE SERVER at
+    // this moment instead of trusting a client copy that may predate the last
+    // recount. The cached event is only a fallback (offline), and the dish's
+    // own servings the last resort, so the add is never blocked.
     Event? event;
     try {
-      event = await ref.read(eventByIdProvider(widget.eventId).future);
-    } catch (_) {}
+      event = await ref
+          .read(eventsRepositoryProvider)
+          .fetchEvent(widget.eventId);
+      // Keep the rest of the app (Event tab, totals) on the same value.
+      ref.invalidate(eventByIdProvider(widget.eventId));
+    } catch (e) {
+      debugPrint('add-dish: fresh event read failed, using cache: $e');
+      try {
+        event = await ref.read(eventByIdProvider(widget.eventId).future);
+      } catch (_) {}
+    }
     if (!mounted) return null;
     return showDishServingsSheet(
       context,
