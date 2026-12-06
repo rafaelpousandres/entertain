@@ -709,5 +709,11 @@
   "aiConsentAdvice": "No escriguis dades personals a la petició.",
   "aiConsentTranslation": "A banda, quan crees un plat, ingredient o beguda, el seu nom s'envia al mateix proveïdor per traduir-lo.",
   "aiConsentPolicyLink": "Política de privadesa",
-  "aiConsentAccept": "Accepto, continua"
+  "aiConsentAccept": "Accepto, continua",
+  "guestCompanionsLabel": "Acompanyants",
+  "guestCompanionsHint": "Persones que porta aquest convidat i amb qui no et comuniques directament.",
+  "guestPeopleCountLabel": "{guests} convidats · {people} persones",
+  "headcountModeManual": "Manual",
+  "headcountModeFromGuests": "Convidats confirmats",
+  "headcountDerivedHint": "Es compta a partir dels convidats confirmats i els seus acompanyants. A tu no et compta: afegeix-te a la llista si seus a taula."
 }
