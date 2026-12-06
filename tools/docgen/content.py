@@ -1,7 +1,41 @@
 # -*- coding: utf-8 -*-
 TAGLINE = {'en': 'Life is gathering around a table', 'ca': "La vida és reunir-se al voltant d'una taula", 'es': 'La vida es reunirse alrededor de una mesa'}
 
-VERSION = 'v1.0.28'
+VERSION = 'v1.0.35'
+
+# Web manual (GitHub Pages, docs/manual/) — the App Store Support URL. Apple
+# requires the support page to offer a way to contact the developer, so every
+# language carries the contact line at the top and a closing contact chapter.
+SUPPORT_EMAIL = 'rafael.pous@gmail.com'
+WEB = {
+    'en': {
+        'page_title': 'User manual · Entertain',
+        'contact_line': 'Help and contact',
+        'languages': 'Language',
+        'contact_title': 'Help and contact',
+        'contact_body': ("Have a question, found a problem or want to send us a comment? Write to us at "
+                         "{email} and we'll reply by email. You can also send us ideas from the "
+                         "suggestions box in Settings."),
+    },
+    'ca': {
+        'page_title': "Manual d'usuari · Entertain",
+        'contact_line': 'Ajuda i contacte',
+        'languages': 'Idioma',
+        'contact_title': 'Ajuda i contacte',
+        'contact_body': ("Tens algun dubte, has trobat un problema o vols fer-nos arribar un comentari? "
+                         "Escriu-nos a {email} i et respondrem per correu. També pots enviar-nos "
+                         "idees des de la caixa de suggeriments de Configuració."),
+    },
+    'es': {
+        'page_title': 'Manual de usuario · Entertain',
+        'contact_line': 'Ayuda y contacto',
+        'languages': 'Idioma',
+        'contact_title': 'Ayuda y contacto',
+        'contact_body': ("¿Tienes alguna duda, has encontrado un problema o quieres enviarnos un "
+                         "comentario? Escríbenos a {email} y te responderemos por correo. También "
+                         "puedes enviarnos ideas desde el buzón de sugerencias de Configuración."),
+    },
+}
 
 STARTER = {
     'en': {

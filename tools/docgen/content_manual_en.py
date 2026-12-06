@@ -152,21 +152,27 @@ MANUAL = {
             ('chap', 7, "Guests"),
             ('p', "On the Guests tab you keep the event's guest list. You can add guests by hand or "
                   "from the phone contacts (the app asks for permission and lets you pick the phone or "
-                  "the email). Each guest has a status — pending, confirmed or excused — and the list "
-                  "is grouped by status in an accordion with subtotals and a total. The status shows "
-                  "as a clear traffic-light colour. If you confirm more guests than the people you'd "
-                  "planned, the app warns you of the over-capacity; it's only informational and "
-                  "doesn't change the menu servings."),
-            ('sub', "Invitations and self-RSVP"),
+                  "the email). Each guest has a status — pending, confirmed or excused — shown in a "
+                  "clear traffic-light colour, and the list is grouped by status in an accordion with "
+                  "subtotals and a total. A guest can bring companions — a partner, children — whom you "
+                  "don't contact directly: set how many in the guest's sheet, and the list shows \"+N\" "
+                  "next to the name. Companions follow their guest's status, and the counters count "
+                  "people, not just names."),
+            ('sub', "Number of guests"),
+            ('p', "The event's number of guests can be typed by hand or taken from the guest list. With "
+                  "\"Confirmed guests\" selected, the number is the confirmed guests plus their "
+                  "companions, and it updates on its own as the list changes. You are not counted: add "
+                  "yourself to the list if you'll be at the table. This is the number used for the "
+                  "default servings, the servings per guest, the AI menu wizard and the summary sheet. "
+                  "With a manual number, if more people confirm than you'd planned, the app warns you "
+                  "of the over-capacity; it's only informational and doesn't change the menu servings."),
+            ('sub', "Invitations and dietary restrictions"),
             ('p', "You can write an invitation text at event level (with an editable draft) and send "
                   "the invitation to each guest through your usual channel — WhatsApp, SMS or email; "
-                  "doing so marks the guest as invited. The invitation can carry a personal link: the "
-                  "guest opens a tiny web page showing only their name and the event name, and "
-                  "confirms or declines themselves. They can also report their dietary restrictions "
-                  "(vegetarian, vegan, gluten-free) right there. Their answer flows back into your "
-                  "Guests tab automatically — no app, no login for the guest — and they can reopen the "
-                  "link to change it; the last answer wins. The page never shows the date, the place "
-                  "or the other guests (privacy by design)."),
+                  "doing so marks the guest as invited. The invitation asks the guest to reply to your "
+                  "message, and you update their status by hand. In each guest's sheet you can also "
+                  "note their dietary restrictions (vegetarian, vegan, gluten-free), shown as small "
+                  "badges in the list."),
 
             ('chap', 8, "The shopping"),
             ('p', "The Shopping tab generates, from the menu, the shopping list grouped by supplier "

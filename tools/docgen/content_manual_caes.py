@@ -135,23 +135,32 @@ MANUAL_CA = {
               "nombre de plats, racions i racions per comensal. En afegir una beguda, passes per "
               "l'editor de quantitat, igual que amb els plats."),
         ('chap', 7, "Convidats"),
-        ('p', "A la pestanya Convidats portes la llista de convidats de l'esdeveniment. Pots afegir-los "
-              "a mà o des dels contactes del telèfon (l'app demana permís i et deixa triar el telèfon o "
-              "el correu). Cada convidat té un estat —pendent, confirmat o excusat— i la llista s'agrupa "
-              "per estat en un acordió amb subtotals i total. L'estat es mostra amb un color clar de "
-              "semàfor. Si confirmes més convidats dels comensals que havies previst, l'app t'avisa del "
-              "sobre-aforament; és només informatiu i no canvia les racions del menú."),
-        ('sub', "Invitacions i resposta del convidat"),
-        ('p', "Pots escriure un text d'invitació a nivell d'esdeveniment (amb un esborrany editable) i "
-              "enviar la invitació a cada convidat pel teu canal habitual —WhatsApp, SMS o correu—; en "
-              "fer-ho, el convidat queda marcat com a invitat. La invitació pot portar un enllaç "
-              "personal: el convidat obre una pàgina web mínima que només mostra el seu nom i el nom de "
-              "l'esdeveniment, i confirma o declina ell mateix. També hi pot indicar les seves "
-              "restriccions dietètiques (vegetarià, vegà, sense gluten). La resposta torna a la teva "
-              "pestanya Convidats automàticament —sense app ni inici de sessió per al convidat— i pot "
-              "reobrir l'enllaç per canviar-la; l'última resposta mana. La pàgina no mostra mai la data, "
-              "el lloc ni els altres convidats (privadesa per disseny)."),
-        ('chap', 8, "La compra"),
+            ('p', "A la pestanya Convidats portes la llista de convidats de l'esdeveniment. Pots "
+                  "afegir-los a mà o des dels contactes del telèfon (l'app demana permís i et deixa "
+                  "triar el telèfon o el correu). Cada convidat té un estat —pendent, confirmat o "
+                  "excusat— que es mostra amb un color clar de semàfor, i la llista s'agrupa per estat "
+                  "en un acordió amb subtotals i total. Un convidat pot portar acompanyants —la "
+                  "parella, els fills— amb qui no et comuniques directament: indica quants n'hi ha a "
+                  "la fitxa del convidat, i la llista mostra \"+N\" al costat del nom. Els acompanyants "
+                  "segueixen l'estat del seu convidat, i els comptadors compten persones, no només noms."),
+            ('sub', "Nombre de comensals"),
+            ('p', "El nombre de comensals de l'esdeveniment el pots escriure a mà o treure'l de la "
+                  "llista de convidats. Amb «Convidats confirmats» seleccionat, el nombre és el dels "
+                  "convidats confirmats més els seus acompanyants, i s'actualitza sol quan la llista "
+                  "canvia. A tu no et compta: afegeix-te a la llista si seus a taula. Aquest és el "
+                  "nombre que fan servir les racions per defecte, les racions per comensal, el wizard "
+                  "de menú amb IA i el full resum. Amb un nombre manual, si confirma més gent de la "
+                  "prevista, l'app t'avisa del sobre-aforament; és només informatiu i no canvia les "
+                  "racions del menú."),
+            ('sub', "Invitacions i restriccions dietètiques"),
+            ('p', "Pots escriure un text d'invitació a nivell d'esdeveniment (amb un esborrany "
+                  "editable) i enviar la invitació a cada convidat pel teu canal habitual —WhatsApp, "
+                  "SMS o correu—; en fer-ho, el convidat queda marcat com a invitat. La invitació "
+                  "demana al convidat que respongui al teu missatge, i tu n'actualitzes l'estat a mà. "
+                  "A la fitxa de cada convidat també pots anotar-ne les restriccions dietètiques "
+                  "(vegetarià, vegà, sense gluten), que es veuen com a petites insígnies a la llista."),
+
+            ('chap', 8, "La compra"),
         ('p', "La pestanya Compra genera, a partir del menú, la llista de la compra agrupada per "
               "proveïdor i amb les quantitats ja calculades segons els comensals. La mateixa llista té "
               "dos modes que canvies amb les pestanyes inferiors."),
@@ -358,24 +367,32 @@ MANUAL_ES = {
               "totales: número de platos, raciones y raciones por comensal. Al añadir una bebida, pasas "
               "por el editor de cantidad, igual que con los platos."),
         ('chap', 7, "Invitados"),
-        ('p', "En la pestaña Invitados llevas la lista de invitados del evento. Puedes añadirlos a mano "
-              "o desde los contactos del teléfono (la app pide permiso y te deja elegir el teléfono o el "
-              "correo). Cada invitado tiene un estado —pendiente, confirmado o excusado— y la lista se "
-              "agrupa por estado en un acordeón con subtotales y total. El estado se muestra con un "
-              "color claro de semáforo. Si confirmas más invitados que los comensales que habías "
-              "previsto, la app te avisa del sobreaforo; es solo informativo y no cambia las raciones "
-              "del menú."),
-        ('sub', "Invitaciones y respuesta del invitado"),
-        ('p', "Puedes escribir un texto de invitación a nivel de evento (con un borrador editable) y "
-              "enviar la invitación a cada invitado por tu canal habitual —WhatsApp, SMS o correo—; al "
-              "hacerlo, el invitado queda marcado como invitado. La invitación puede llevar un enlace "
-              "personal: el invitado abre una página web mínima que solo muestra su nombre y el nombre "
-              "del evento, y confirma o declina él mismo. También puede indicar sus restricciones "
-              "dietéticas (vegetariano, vegano, sin gluten). La respuesta vuelve a tu pestaña Invitados "
-              "automáticamente —sin app ni inicio de sesión para el invitado— y puede reabrir el enlace "
-              "para cambiarla; la última respuesta manda. La página no muestra nunca la fecha, el lugar "
-              "ni los demás invitados (privacidad por diseño)."),
-        ('chap', 8, "La compra"),
+            ('p', "En la pestaña Invitados llevas la lista de invitados del evento. Puedes añadirlos a "
+                  "mano o desde los contactos del teléfono (la app pide permiso y te deja elegir el "
+                  "teléfono o el correo). Cada invitado tiene un estado —pendiente, confirmado o "
+                  "excusado— que se muestra con un color claro de semáforo, y la lista se agrupa por "
+                  "estado en un acordeón con subtotales y total. Un invitado puede traer acompañantes "
+                  "—la pareja, los hijos— con quienes no te comunicas directamente: indica cuántos en "
+                  "la ficha del invitado, y la lista muestra \"+N\" junto al nombre. Los acompañantes "
+                  "siguen el estado de su invitado, y los contadores cuentan personas, no solo nombres."),
+            ('sub', "Número de comensales"),
+            ('p', "El número de comensales del evento lo puedes escribir a mano o sacarlo de la lista "
+                  "de invitados. Con «Invitados confirmados» seleccionado, el número es el de los "
+                  "invitados confirmados más sus acompañantes, y se actualiza solo cuando la lista "
+                  "cambia. A ti no te cuenta: añádete a la lista si te sientas a la mesa. Es el número "
+                  "que usan las raciones por defecto, las raciones por comensal, el asistente de menú "
+                  "con IA y la hoja resumen. Con un número manual, si confirma más gente de la "
+                  "prevista, la app te avisa del sobreaforo; es solo informativo y no cambia las "
+                  "raciones del menú."),
+            ('sub', "Invitaciones y restricciones dietéticas"),
+            ('p', "Puedes escribir un texto de invitación a nivel de evento (con un borrador editable) "
+                  "y enviar la invitación a cada invitado por tu canal habitual —WhatsApp, SMS o "
+                  "correo—; al hacerlo, el invitado queda marcado como invitado. La invitación pide al "
+                  "invitado que responda a tu mensaje, y tú actualizas su estado a mano. En la ficha de "
+                  "cada invitado también puedes anotar sus restricciones dietéticas (vegetariano, "
+                  "vegano, sin gluten), que se ven como pequeñas insignias en la lista."),
+
+            ('chap', 8, "La compra"),
         ('p', "La pestaña Compra genera, a partir del menú, la lista de la compra agrupada por proveedor "
               "y con las cantidades ya calculadas según los comensales. La misma lista tiene dos modos "
               "que cambias con las pestañas inferiores."),
