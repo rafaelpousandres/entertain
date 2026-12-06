@@ -136,9 +136,10 @@ document.
   modify it on your own: structural changes are decided on claude.ai and
   reflected in the data model document.
 - **Main branch always shippable.** Work on feature branches with pull
-  requests. The gate today is the local suite (`flutter analyze` clean + full
-  `flutter test` green) — the repo has **no CI yet** (backlog, prioritized).
-  Nothing is merged that leaves `main` in a non-shippable state.
+  requests. The gate is **CI** (GitHub Actions `CI` workflow: `flutter analyze`
+  clean + full `flutter test` green, on every PR to `main` and every push to
+  `main`; Spec 036) plus the on-device validation below. Nothing is merged that
+  leaves `main` in a non-shippable state.
 - **Lean first.** Each phase is a coherent, usable, shippable release.
   Implement the minimal scope of the current specification; do not add
   unrequested functionality.
@@ -162,10 +163,13 @@ document.
 - **Maps:** Google Maps (`google_maps_flutter`).
 - **Media:** device camera/gallery + Supabase Storage.
 - **Visual base:** Material 3, with the project's own design system.
-- **CI:** none configured today (no GitHub Actions workflows; verified July
-  2026). The gate is the local suite — `flutter analyze` clean + full
-  `flutter test` — plus the on-device validation below. Setting up real CI is
-  in the backlog, prioritized.
+- **CI:** GitHub Actions, `.github/workflows/ci.yml` (Spec 036): `flutter pub
+  get` + `flutter analyze` + full `flutter test` on every PR to `main` and every
+  push to `main`, Flutter pinned to 3.44.6 (same as Codemagic and local). No
+  secrets in CI: a test that would need one gets fixed, not fed a secret. iOS
+  builds stay on Codemagic (manual trigger); Android AABs stay local. The gate
+  is CI green + the on-device validation below; run the suite locally too
+  before pushing.
 - **Builds and release:** Codemagic.
 - **Error monitoring:** Sentry, configured not to collect personal data.
 
@@ -191,7 +195,7 @@ Entertain the merge gate is **not** a green suite alone: validation on real
 devices is **pre-merge**, and it **always** happens on the Play Console
 **closed testing** track (director's decision, 15 November 2026 — it replaces
 the earlier Pixel validation through the internal testing track). The flow per
-pass is: code on a feature branch → local suite green (`flutter analyze` clean +
+pass is: code on a feature branch → CI green on the PR (`flutter analyze` clean +
 full `flutter test`) → **build the AAB from that branch** (see the output
 convention below) → the user uploads it to **closed testing** and validates it
 there → **squash-merge to `main` only once the validation passes**. If the
@@ -284,8 +288,8 @@ managed on claude.ai). When in doubt, consult them; do not improvise.
   only the final objective (which file, its destination in the repo, the commit
   message); Claude Code then runs the whole docs/ pass alone — branch off
   up-to-date `main`, copy preserving the EXACT name (spaces and accents
-  included), commit, push, open the PR, squash-merge once the local suite is
-  green (there is no CI today) — and reports. No manual git from the user. If
+  included), commit, push, open the PR, squash-merge once CI is green on the
+  PR — and reports. No manual git from the user. If
   the suite goes red or anything unexpected happens, Claude Code stops and
   reports without merging.
 - Work through the whole objective and report at the end; the user is a light

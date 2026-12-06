@@ -80,7 +80,10 @@ Sortida: `build/app/outputs/bundle/release/app-release.aab`.
 Els warnings de KGP (Kotlin Gradle Plugin) i de tree-shaking de fonts són
 habituals i inofensius.
 
-Recomanat abans de construir: `flutter analyze` i `flutter test` verds.
+Abans de construir: la CI del PR verda (workflow `CI` de GitHub Actions:
+`flutter analyze` + `flutter test`, Spec 036) i, en local, la mateixa suite verda.
+La porta de merge és **CI verda + validació en dispositiu** (Closed Testing a
+Android, TestFlight a iOS).
 
 ---
 

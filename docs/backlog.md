@@ -15,7 +15,8 @@
 > **Cua de specs (planificada):** 025 catàleg ric ✅ · 026 polits + descobribilitat ✅ ·
 > 027 full resum (PDF al client) + splash + sync hints ✅ · 028 mode compra al súper ✅ (1.0.24) ·
 > 029 convidats Capa 2 ✅ (gestió manual; RSVP web aparcat) · 034 millores d'UX del primer feedback ✅ (1.0.32) ·
-> 035 port a iOS ✅ · Google Play Billing. (Detall just a sota.)
+> 035 port a iOS ✅ · 036 acompanyants, comensals derivats, CI i manual únic 🔄 (1.0.35) ·
+> Google Play Billing. (Detall just a sota.)
 
 > **Estratègia de tancament de scope.** L'abast de funcionalitats **es va tancar
 > conscientment a la Spec 029**, i les specs **028** (compra en persona, 1.0.24) i
@@ -170,6 +171,18 @@ canvi d'esquema de BD ni d'Edge Functions.
 
 Fora d'abast, capturats com a idees: tipografia (S#1, §6) i llista de compra
 col·laborativa (S#7, §3).
+
+### 🔄 Spec 036 — Acompanyants, comensals derivats i higiene de release — IMPLEMENTADA, pendent de validació
+**A la branca `spec/036` (versió 1.0.35+51, PR #127), pendent de validació en
+dispositiu (Closed Testing a Android, TestFlight a iOS).** Incorpora:
+- **S#10 (suggeriment del 05/12/2026)** → A1, acompanyants per convidat ("+N",
+  comptadors en persones).
+- **S#9 (suggeriment del 05/12/2026)** → A2, comensals derivats dels convidats
+  confirmats (l'amfitrió no es compta).
+- **Plataforma dels suggeriments (troballa del triatge)** → Bloc B,
+  `suggestions.platform`.
+- **CI real del repo** (§9) → Bloc C.
+- **Single-source del manual** (§6) → Bloc D.
 
 ### Google Play Billing
 El flux de pagament que activa premium (§5). Quan les funcions premium (fotos + IA)
@@ -672,12 +685,12 @@ el sistema de disseny i la identitat de marca; no s'actua amb un sol punt de
 dades.
 - On va: sistema de disseny · Quan: revisar si més usuaris ho demanen · Bloqueja: res
 
-### 💡 Single-source del manual (web vs PDF)
-El contingut autoritatiu (amb CA/ES) viu ara als mòduls Python de `tools/docgen/`;
-la web (`docs/manual/index.md`, GitHub Pages) es manté en Markdown EN a part.
-Resoldre en una passada pròpia: decidir si retirem el manual web, el generem des
-del mateix joc de contingut, o el mantenim com a còpia EN. Decisió de producte
-pendent.
+### ✅ Single-source del manual (web vs PDF) — INCORPORADA a la Spec 036 (Bloc D)
+El manual web es genera des de `tools/docgen/` (`web.py`, cridat per
+`render.py`): anglès a la URL actual (Support URL de l'App Store), català i
+castellà enllaçats, línia de contacte a cada pàgina. Un test fa córrer
+`web.py --check`, així que una edició a mà o un canvi de contingut sense
+regenerar posa la porta en vermell.
 
 ### ✅ La foto auto de l'assistent no apareix com a capçalera de la fitxa
 **Resolt a la Spec 021 (B1):** la inserció de `media` de l'assistent es va alinear
@@ -738,7 +751,13 @@ query). La foto és il·lustrativa i editable després.
 - **Quan:** aviat; millora de qualitat percebuda alta, cost baix, una passada.
 - Cap és greu (tot editable després), però "un sol error fa dubtar de tot".
 
-### 🔄 Preomplir el camp de cerca d'stock amb el nom de l'entitat (idioma local + anglès)
+### ✅ Preomplir el camp de cerca d'stock amb el nom de l'entitat (idioma local + anglès) — FET (1.0.21)
+**Verificat a la Spec 036 (Bloc E): la part bilingüe ja és a l'app des de la
+1.0.21+27 (Spec 025, PR #78).** `photoSearchTerm` (`catalog_naming.dart`)
+compon el nom local + el nom anglès (sense repetir-lo si coincideix), i els
+editors de plat, ingredient i beguda el passen com a cerca inicial de Pexels.
+El text de sota es conserva com a context.
+
 **Part SIMPLE ✅ (Spec 021, B6):** la cerca es preomple amb el nom de l'entitat tal
 qual (idioma local). **Part BILINGÜE (local + anglès) PENDENT:** el terme amb
 anglès depèn de tenir el nom anglès, que arriba amb els **ingredients multilingües**
@@ -933,7 +952,12 @@ constància del resultat aquí o en un test si en surt un invariant. Context: el
 guardià e2e de vídues ja cobreix el símptoma conegut; l'auditoria busca els
 que encara no coneixem.
 
-### 🔴 CI real del repo — PRIORITAT
+### ✅ CI real del repo — INCORPORADA a la Spec 036 (Bloc C)
+Workflow `CI` de GitHub Actions (`.github/workflows/ci.yml`): `flutter analyze` +
+`flutter test` a cada PR a `main` i a cada push a `main`, Flutter 3.44.6. El
+text de sota es conserva com a context.
+
+**Text original:**
 El CLAUDE.md afirmava que hi havia CI (GitHub Actions) i el repo **no en té
 cap** — cap workflow ni cap check als PRs (verificat el juliol 2026, tanda
 1.0.29). El CLAUDE.md ja ho diu correctament: **avui la porta és la suite
