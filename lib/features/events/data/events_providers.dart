@@ -36,10 +36,10 @@ final eventsListProvider = FutureProvider<List<Event>>((ref) async {
 /// the same mutations that change ingredient states or the menu.
 final eventReadinessProvider =
     FutureProvider<Map<String, ({int total, int notReady})>>((ref) async {
-  final repo = ref.watch(eventsRepositoryProvider);
-  final groupId = await ref.watch(currentGroupIdProvider.future);
-  return repo.eventReadiness(groupId);
-});
+      final repo = ref.watch(eventsRepositoryProvider);
+      final groupId = await ref.watch(currentGroupIdProvider.future);
+      return repo.eventReadiness(groupId);
+    });
 
 final eventByIdProvider = FutureProvider.family<Event, String>((ref, id) async {
   final repo = ref.watch(eventsRepositoryProvider);
@@ -89,8 +89,20 @@ final eventDrinkByIdProvider = FutureProvider.family<EventDrink, String>((
 /// The editable ingredient lines of a per-event dish. Invalidated after any
 /// per-event line mutation.
 final eventDishLinesProvider =
-    FutureProvider.family<List<EventDishLine>, String>((ref, eventDishId) async {
+    FutureProvider.family<List<EventDishLine>, String>((
+      ref,
+      eventDishId,
+    ) async {
       return ref
           .watch(eventsRepositoryProvider)
           .listEventDishLines(eventDishId);
     });
+
+/// Spec 036 §A2 — a change to an event's guest list can change its effective
+/// headcount (the database recounts it in `from_guests` mode), so the event and
+/// the list subtitles are refetched with the guests.
+void invalidateGuestList(WidgetRef ref, String eventId) {
+  ref.invalidate(eventGuestsProvider(eventId));
+  ref.invalidate(eventByIdProvider(eventId));
+  ref.invalidate(eventsListProvider);
+}

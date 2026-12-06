@@ -23,10 +23,32 @@ enum InviteChannel { text, email }
 List<InviteChannel> availableInviteChannels({
   required bool hasPhone,
   required bool hasEmail,
-}) => [
-  if (hasPhone) InviteChannel.text,
-  if (hasEmail) InviteChannel.email,
-];
+}) => [if (hasPhone) InviteChannel.text, if (hasEmail) InviteChannel.email];
+
+/// Spec 036 §A1 — the people a set of guests represents (each guest plus
+/// their companions). Counters that talk about attendance use this, not rows.
+int guestPeople(Iterable<EventGuest> guests) =>
+    guests.fold(0, (sum, g) => sum + g.people);
+
+/// Spec 036 §A2 — the headcount derived from the list: Σ over CONFIRMED guests
+/// of (1 + companions). The host is not counted (they add themselves as a
+/// guest). Mirrors `public.event_derived_headcount`, which is the source of
+/// truth; the client uses this only to preview the value live.
+int derivedHeadcount(Iterable<EventGuest> guests) =>
+    guestPeople(guests.where((g) => g.state == GuestState.confirmat));
+
+/// Spec 036 §A1 — the attendance counter for a set of guests: "3 guests" when
+/// nobody brings companions, "3 guests · 5 people" when someone does.
+String guestsAndPeopleLabel(AppLocalizations l10n, List<EventGuest> guests) {
+  final people = guestPeople(guests);
+  return people == guests.length
+      ? l10n.guestCountLabel(guests.length)
+      : l10n.guestPeopleCountLabel(guests.length, people);
+}
+
+/// Spec 036 §A1 — the guest's name with "+N" when they bring companions.
+String guestNameWithCompanions(EventGuest guest) =>
+    guest.companions > 0 ? '${guest.name} +${guest.companions}' : guest.name;
 
 /// §1.5 — informational only: the guest list is independent from the event's
 /// people count, but the host is warned when more guests confirm than the

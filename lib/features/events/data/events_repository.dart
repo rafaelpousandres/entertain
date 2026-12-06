@@ -44,6 +44,12 @@ Map<String, dynamic> duplicatedEventDrinkRow(
   'sort_order': source['sort_order'],
 };
 
+/// Spec 034 §D1 / Spec 036 §A1 — the guest columns a duplicate reads from the
+/// source event: everything [duplicatedGuestRow] carries over.
+const String duplicatedGuestSourceColumns =
+    'name, phone, email, diet_vegetarian, diet_vegan, diet_gluten_free, '
+    'companions';
+
 /// Spec 034 §D1 — the `event_guests` row for a duplicated event. Who the guest
 /// is (name, contact, dietary restrictions) carries over; what happened in the
 /// source event does not: the RSVP state restarts at `pendent`, `invited_at`
@@ -63,6 +69,8 @@ Map<String, dynamic> duplicatedGuestRow(
   'diet_vegetarian': source['diet_vegetarian'] ?? false,
   'diet_vegan': source['diet_vegan'] ?? false,
   'diet_gluten_free': source['diet_gluten_free'] ?? false,
+  // Spec 036 §A1: who comes with the guest carries over too.
+  'companions': source['companions'] ?? 0,
 };
 
 /// Thin data-access wrapper around the `events` table. Keeps the Supabase
@@ -516,7 +524,7 @@ class EventsRepository {
   }) async {
     final source = await _client
         .from('events')
-        .select('type, format, guest_count')
+        .select('type, format, guest_count, headcount_mode')
         .eq('id', sourceEventId)
         .single();
 
@@ -528,6 +536,9 @@ class EventsRepository {
           'type': source['type'],
           'format': source['format'],
           'guest_count': source['guest_count'],
+          // Spec 036 §A2: the copy keeps how its headcount is counted. In
+          // `from_guests` it restarts from the copied list (all pending).
+          'headcount_mode': source['headcount_mode'] ?? 'manual',
           // event_date left null (§2.1): the user picks one on the copy.
         })
         .select('id')
@@ -626,9 +637,7 @@ class EventsRepository {
     // Spec 034 §D1: the guest list, oldest first so the copy keeps the order.
     final guests = await _client
         .from('event_guests')
-        .select(
-          'name, phone, email, diet_vegetarian, diet_vegan, diet_gluten_free',
-        )
+        .select(duplicatedGuestSourceColumns)
         .eq('event_id', sourceEventId)
         .order('created_at', ascending: true);
     final guestRows = [
@@ -774,6 +783,7 @@ class EventsRepository {
     bool dietVegetarian = false,
     bool dietVegan = false,
     bool dietGlutenFree = false,
+    int companions = 0,
   }) async {
     final groupId = await currentGroupId();
     await _client.from('event_guests').insert({
@@ -786,6 +796,7 @@ class EventsRepository {
       'diet_vegetarian': dietVegetarian,
       'diet_vegan': dietVegan,
       'diet_gluten_free': dietGlutenFree,
+      'companions': companions,
     });
   }
 
@@ -800,6 +811,7 @@ class EventsRepository {
     required bool dietVegetarian,
     required bool dietVegan,
     required bool dietGlutenFree,
+    int companions = 0,
   }) async {
     await _client
         .from('event_guests')
@@ -811,6 +823,7 @@ class EventsRepository {
           'diet_vegetarian': dietVegetarian,
           'diet_vegan': dietVegan,
           'diet_gluten_free': dietGlutenFree,
+          'companions': companions,
         })
         .eq('id', guestId);
   }

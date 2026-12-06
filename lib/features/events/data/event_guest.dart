@@ -21,6 +21,7 @@ class EventGuest {
     this.dietVegetarian = false,
     this.dietVegan = false,
     this.dietGlutenFree = false,
+    this.companions = 0,
   });
 
   final String id;
@@ -42,6 +43,13 @@ class EventGuest {
   final bool dietVegetarian;
   final bool dietVegan;
   final bool dietGlutenFree;
+
+  /// Spec 036 §A1 — people the guest brings whom the host does not contact
+  /// directly (a partner, children). They follow the guest's [state].
+  final int companions;
+
+  /// The guest plus their companions.
+  int get people => 1 + companions;
 
   bool get isInvited => invitedAt != null;
 
@@ -69,10 +77,11 @@ class EventGuest {
       dietVegetarian: (row['diet_vegetarian'] as bool?) ?? false,
       dietVegan: (row['diet_vegan'] as bool?) ?? false,
       dietGlutenFree: (row['diet_gluten_free'] as bool?) ?? false,
+      companions: (row['companions'] as num?)?.toInt() ?? 0,
     );
   }
 
   static const String selectColumns =
       'id, name, phone, email, state, invited_at, rsvp_token, '
-      'diet_vegetarian, diet_vegan, diet_gluten_free';
+      'diet_vegetarian, diet_vegan, diet_gluten_free, companions';
 }

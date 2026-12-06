@@ -1,4 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Spec 036 Block B — the `suggestions.platform` value for a target platform:
+/// 'android' / 'ios', null anywhere else (tests, desktop) — the column only
+/// accepts the two store platforms.
+String? suggestionPlatform(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.android => 'android',
+  TargetPlatform.iOS => 'ios',
+  _ => null,
+};
 
 /// Data-access for the `suggestions` table (Specification 021 Part A).
 ///
@@ -20,12 +30,14 @@ class SuggestionsRepository {
     required String? userId,
     required String? appVersion,
     required String text,
+    String? platform,
   }) async {
     await _client.from('suggestions').insert({
       'group_id': groupId,
       'user_id': userId,
       'app_version': appVersion,
       'text': text,
+      'platform': platform,
     });
   }
 

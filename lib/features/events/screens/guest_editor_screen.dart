@@ -11,6 +11,7 @@ import '../../../ui/edit_scaffold.dart';
 import '../../../ui/secondary_button.dart';
 import '../../../ui/segmented_choice.dart';
 import '../../../ui/single_choice_sheet.dart';
+import '../../../ui/stepper_field.dart';
 import '../../../util/contact_picker.dart';
 import '../../../util/email_validator.dart';
 import '../../catalog/data/diet.dart';
@@ -51,6 +52,7 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
   bool _vegetarian = false;
   bool _vegan = false;
   bool _glutenFree = false;
+  int _companions = 0;
   bool _saving = false;
   bool _deleting = false;
   bool _dirty = false;
@@ -74,6 +76,7 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
       _vegetarian = g.dietVegetarian;
       _vegan = g.dietVegan;
       _glutenFree = g.dietGlutenFree;
+      _companions = g.companions;
     }
   }
 
@@ -97,7 +100,8 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
     final localPhone = _phoneController.text.trim();
     final email = _emailController.text.trim();
     final nameEmpty = name.isEmpty;
-    final phoneInvalid = localPhone.isNotEmpty && !isValidLocalPhone(localPhone);
+    final phoneInvalid =
+        localPhone.isNotEmpty && !isValidLocalPhone(localPhone);
     final emailInvalid = email.isNotEmpty && !isValidEmail(email);
     if (nameEmpty || phoneInvalid || emailInvalid) {
       setState(() {
@@ -129,6 +133,7 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
           dietVegetarian: _vegetarian,
           dietVegan: _vegan,
           dietGlutenFree: _glutenFree,
+          companions: _companions,
         );
       } else {
         await repo.addEventGuest(
@@ -140,9 +145,10 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
           dietVegetarian: _vegetarian,
           dietVegan: _vegan,
           dietGlutenFree: _glutenFree,
+          companions: _companions,
         );
       }
-      ref.invalidate(eventGuestsProvider(widget.eventId));
+      invalidateGuestList(ref, widget.eventId);
       if (!mounted) return;
       context.pop();
     } catch (_) {
@@ -160,7 +166,10 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(l10n.guestDeleteConfirmTitle, style: AppTypography.sectionTitle),
+        title: Text(
+          l10n.guestDeleteConfirmTitle,
+          style: AppTypography.sectionTitle,
+        ),
         content: Text(
           l10n.guestDeleteConfirmBody,
           style: AppTypography.body.copyWith(color: AppColors.textSecondary),
@@ -171,7 +180,9 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
               l10n.cancelAction,
-              style: AppTypography.button.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.button.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
           TextButton(
@@ -187,8 +198,10 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
     if (confirmed != true) return;
     setState(() => _deleting = true);
     try {
-      await ref.read(eventsRepositoryProvider).deleteEventGuest(widget.guest!.id);
-      ref.invalidate(eventGuestsProvider(widget.eventId));
+      await ref
+          .read(eventsRepositoryProvider)
+          .deleteEventGuest(widget.guest!.id);
+      invalidateGuestList(ref, widget.eventId);
       if (!mounted) return;
       context.pop();
     } catch (_) {
@@ -257,14 +270,19 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
     _phoneController.text = split.local;
   }
 
-  Future<String?> _chooseContactValue(List<String> options, String title) async {
+  Future<String?> _chooseContactValue(
+    List<String> options,
+    String title,
+  ) async {
     if (options.isEmpty) return null;
     if (options.length == 1) return options.first;
     String? chosen;
     await showSingleChoiceSheet<String>(
       context: context,
       title: title,
-      options: [for (final o in options) SingleChoiceOption(value: o, label: o)],
+      options: [
+        for (final o in options) SingleChoiceOption(value: o, label: o),
+      ],
       selectedValue: null,
       onSelected: (v) => chosen = v,
     );
@@ -275,7 +293,9 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return EditScaffold(
-      title: widget.isEditing ? l10n.guestEditorEditTitle : l10n.guestEditorNewTitle,
+      title: widget.isEditing
+          ? l10n.guestEditorEditTitle
+          : l10n.guestEditorNewTitle,
       hasUnsavedChanges: _dirty,
       busy: _busy,
       onSave: _busy ? null : _save,
@@ -285,7 +305,9 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
             icon: const Icon(Icons.more_vert),
             tooltip: l10n.moreActionsLabel,
             color: AppColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             onSelected: (action) {
               switch (action) {
                 case _OverflowAction.delete:
@@ -313,7 +335,8 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
               hintText: l10n.guestNameHint,
               onChanged: (_) {
                 _markDirty();
-                if (_nameError != null && _nameController.text.trim().isNotEmpty) {
+                if (_nameError != null &&
+                    _nameController.text.trim().isNotEmpty) {
                   setState(() => _nameError = null);
                 }
               },
@@ -376,6 +399,27 @@ class _GuestEditorScreenState extends ConsumerState<GuestEditorScreen> {
                   selectedColor: guestStateColor(s),
                 ),
             ],
+          ),
+          const SizedBox(height: 24),
+          // Spec 036 §A1 — companions follow the guest's state.
+          FieldLabel(
+            label: l10n.guestCompanionsLabel,
+            child: StepperField(
+              key: const ValueKey('guest-companions-stepper'),
+              value: _companions,
+              min: 0,
+              onChanged: (v) => setState(() {
+                _companions = v;
+                _dirty = true;
+              }),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.guestCompanionsHint,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 24),
           // Spec 029 (manual scope) — the host sets the guest's restrictions with

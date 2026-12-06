@@ -12,7 +12,6 @@ import '../../../ui/help_icon_button.dart';
 import '../../../ui/primary_button.dart';
 import '../../../ui/section_header.dart';
 import '../../../ui/segmented_choice.dart';
-import '../../../ui/stepper_field.dart';
 import '../../catalog/data/denomination.dart';
 import '../../catalog/data/dish.dart' show quantityDecimalSeparator;
 import '../../catalog/data/dish_category.dart';
@@ -33,7 +32,9 @@ import '../data/menu_totals.dart';
 import '../data/event_tab_store.dart';
 import '../data/event_status.dart';
 import '../data/events_providers.dart';
+import '../data/guest_invitation.dart';
 import '../widgets/event_formatters.dart';
+import '../widgets/headcount_field.dart';
 import '../summary/event_summary_service.dart';
 
 /// Event detail screen (Spec 007 §2.1).
@@ -83,8 +84,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   // open accordion section (a dish category → "Afegeix plat", Begudes →
   // "Afegeix beguda"), and falls back to the Plat/Beguda chooser when nothing is
   // open. The accordion reports its open section here.
-  final ValueNotifier<_MenuAddContext> _menuAddContext =
-      ValueNotifier(_MenuAddContext.none);
+  final ValueNotifier<_MenuAddContext> _menuAddContext = ValueNotifier(
+    _MenuAddContext.none,
+  );
   late EventDraft _draft;
   bool _seeded = false;
   bool _saving = false;
@@ -158,13 +160,34 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     return a.hour == b.hour && a.minute == b.minute;
   }
 
+  /// Spec 036 §A2 — live preview of the derived headcount from the guest list.
+  int? _derivedHeadcount() {
+    final guests = ref.watch(eventGuestsProvider(widget.eventId)).value;
+    return guests == null ? null : derivedHeadcount(guests);
+  }
+
+  /// Back to manual keeps the last derived value as the starting number (the
+  /// stepper's floor is 1).
+  void _switchHeadcountMode(HeadcountMode mode) {
+    if (mode == HeadcountMode.manual &&
+        _draft.headcountMode == HeadcountMode.fromGuests) {
+      final derived = _derivedHeadcount();
+      if (derived != null) _draft.guestCount = derived < 1 ? 1 : derived;
+    }
+    _draft.headcountMode = mode;
+  }
+
   /// Whether the in-place form diverges from the persisted event.
   bool _isDirty(Event e) {
     if (!_seeded) return false;
     return _titleController.text.trim() != e.title ||
         _draft.type != e.type ||
         _draft.format != e.format ||
-        _draft.guestCount != e.guestCount ||
+        _draft.headcountMode != e.headcountMode ||
+        // Spec 036 §A2: a derived count changes with the guest list, not with
+        // this form, so it never makes the form dirty.
+        (_draft.headcountMode == HeadcountMode.manual &&
+            _draft.guestCount != e.guestCount) ||
         !_sameDate(_draft.eventDate, e.eventDate) ||
         !_sameTime(_draft.eventTime, e.eventTime) ||
         _norm(_locationController.text) != _norm(e.locationName) ||
@@ -729,12 +752,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ],
         ),
         const SizedBox(height: 12),
-        FieldLabel(
-          label: l10n.fieldGuestCountLabel,
-          child: StepperField(
-            value: _draft.guestCount,
-            onChanged: (v) => setState(() => _draft.guestCount = v),
-          ),
+        HeadcountField(
+          mode: _draft.headcountMode,
+          manualValue: _draft.guestCount,
+          derivedValue: _derivedHeadcount(),
+          onModeChanged: (m) => setState(() => _switchHeadcountMode(m)),
+          onManualChanged: (v) => setState(() => _draft.guestCount = v),
         ),
         const SizedBox(height: 12),
         FieldLabel(
@@ -937,7 +960,9 @@ class _MenuView extends ConsumerWidget {
     final hasError = dishesAsync.hasError || drinksAsync.hasError;
     // Spec 022 §5: the menu state is known once both load — empty menu offers
     // "Crea un menú amb IA", a populated one "Completa el menú amb IA".
-    final menuEmpty = !loading && !hasError &&
+    final menuEmpty =
+        !loading &&
+        !hasError &&
         dishesAsync.value!.isEmpty &&
         drinksAsync.value!.isEmpty;
 
@@ -987,7 +1012,9 @@ class _MenuView extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
               l10n.eventsLoadError,
-              style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.body.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           )
         else if (dishesAsync.value!.isEmpty && drinksAsync.value!.isEmpty)
@@ -1137,7 +1164,6 @@ class _MenuByCategoryState extends ConsumerState<_MenuByCategory> {
     ref.invalidate(eventShoppingProvider(widget.eventId));
     ref.invalidate(eventReadinessProvider);
   }
-
 
   @override
   Widget build(BuildContext context) {
