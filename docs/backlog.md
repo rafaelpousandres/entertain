@@ -13,24 +13,24 @@
 ## Índex
 
 > **Cua de specs (planificada):** 025 catàleg ric ✅ · 026 polits + descobribilitat ✅ ·
-> 027 full resum (PDF al client) + splash + sync hints ✅ · 028 mode compra al súper ·
-> 029 convidats Capa 2 (RSVP) · 034 millores d'UX del primer feedback 🔄 ·
-> Google Play Billing. (Detall just a sota.)
+> 027 full resum (PDF al client) + splash + sync hints ✅ · 028 mode compra al súper ✅ (1.0.24) ·
+> 029 convidats Capa 2 ✅ (gestió manual; RSVP web aparcat) · 034 millores d'UX del primer feedback ✅ (1.0.32) ·
+> 035 port a iOS ✅ · Google Play Billing. (Detall just a sota.)
 
-> **Estratègia de tancament de scope.** L'abast de funcionalitats **es tanca
-> conscientment a la Spec 029**. Les specs **028** (compra en persona) i **029**
-> (RSVP web) estan **especificades i a la cua d'implementació**. Després de la 029,
-> **NO s'afegeixen més funcionalitats** (seria *gold plating*).
+> **Estratègia de tancament de scope.** L'abast de funcionalitats **es va tancar
+> conscientment a la Spec 029**, i les specs **028** (compra en persona, 1.0.24) i
+> **029** (convidats Capa 2, gestió manual) ja són a `main`. Des d'aleshores **NO
+> s'afegeixen funcionalitats noves** (seria *gold plating*): només millores de
+> fluxos existents a partir del feedback real (com la Spec 034).
 >
-> **Seqüència de llançament:** Closed Testing (recollir feedback real) → **iOS** →
-> **premium/pagament** (només quan una funció ho justifiqui, segons feedback).
->
-> **Pendents menors abans de Closed Testing:** pre-launch report del Play Console
-> (identificar 2 usuaris) + neteja dels grups del robo-test.
+> **Seqüència de llançament:** Closed Testing ✅ (superat; Android a producció a
+> Google Play amb la 1.0.34+50) → **iOS** ✅ (publicada a l'App Store, desembre
+> 2026) → **premium/pagament** (només quan una funció ho justifiqui, segons
+> feedback i dades d'ús).
 
 0. **Principis de producte** — AI-native, ecosistema foodappslab
 1. **Catàleg** — filtres ✅ (Spec 025), atributs dietètics plats ✅ (Spec 025), atributs begudes (aparcat)
-1B. **Convidats i esdeveniment social** — Capa 1 ✅ (Spec 023); Capa 2 RSVP pendent →cua (029)
+1B. **Convidats i esdeveniment social** — Capa 1 ✅ (Spec 023); Capa 2 manual ✅ (Spec 029); RSVP web aparcat
 2. **Creació assistida (IA)** — assistent de plats ✅, wizard de menú ✅, feedback ✅
 3. **Plataforma i directori** — directori curat geolocalitzat + afiliació (aparcat)
 4. **Administració** — panell d'admin, rols de grup (aparcats)
@@ -39,7 +39,7 @@
 7. **Limitacions conegudes**
 8. **Decisions descartades** (per no tornar-hi)
 9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026)
-10. **Fites de llançament** — Closed Testing, versió iOS
+10. **Fites de llançament** — Closed Testing ✅ i producció a Google Play ✅, versió iOS ✅ (App Store)
 
 ---
 
@@ -110,8 +110,12 @@ Hi van plegats, validats junts en el mateix AAB, els **dos polits carregats de l
 
 **Cua de polits (format del PDF, no urgents):** vegeu §6.
 
-### Spec 028 — Mode compra al súper
-Polir la vista de **Compra** per a l'ús real al supermercat (§6): diana d'un toc,
+### ✅ Spec 028 — Mode compra al súper — INCORPORADA (1.0.24+32)
+**Implementada a la 1.0.24+32 (PR #87, juny 2026)**: pestanyes Comandes | En
+persona a la Compra, casella d'un toc per línia, miniatura de foto a les files i
+sub-mode per defecte triable a Configuració.
+
+Abast original: polir la vista de **Compra** per a l'ús real al supermercat (§6): diana d'un toc,
 mode XL, progrés per secció, pantalla desperta. Sense IA ni PDF.
 
 ### ✅ Spec 029 — Convidats Capa 2 (gestió MANUAL) — INCORPORADA · ⏸️ RSVP web APARCAT
@@ -135,8 +139,8 @@ propi** (~10 $/mes). El codi queda **al repo, llest per reactivar**: l'Edge Func
 configurar el domini propi, tornar a posar l'enllaç a la invitació, i deixar que el convidat
 ompli ell mateix l'estat + les restriccions.
 
-### 🔄 Spec 034 — Millores d'UX a partir del feedback d'usuaris — IMPLEMENTADA, pendent de validació
-**A la branca `spec/034` (versió 1.0.32), pendent de validació a Closed Testing.**
+### ✅ Spec 034 — Millores d'UX a partir del feedback d'usuaris — INCORPORADA (1.0.32)
+**Validada i publicada a la 1.0.32 (PR #116).**
 Primera ronda de feedback real de producció: suggeriments rebuts per l'eina de
 Suggeriments (Spec 021), extrets el 15/11/2026 (S#), més tres temes del director
 (DIR) i un residual del backlog. Tot són millores de fluxos que ja existien; cap
@@ -633,8 +637,7 @@ urgents, només presentació del PDF):
 - **Quan:** propera passada de polits; trivial, només UI del PDF, sense BD.
 
 ### ✅ Títols vidus al full resum (PDF): regla keep-with-next — RESIDUAL RESOLT
-**Resolt a la branca `polish/pdf-widow-rule-glue`** (pendent de validació al
-Pixel). Els blocs que només són regla o espaiador porten ara un flag `separator`
+**Resolt i a `main`** (publicat a la 1.0.29+44, PR #109). Els blocs que només són regla o espaiador porten ara un flag `separator`
 i el glue hi passa a través: arrossega la regla dins el grup i continua fins al
 primer bloc amb contingut real, que és el que ha de compartir pàgina amb el
 títol. La invariant queda fixada per tests (`glueGroups`, 8 casos) perquè el bug
@@ -771,8 +774,9 @@ UI, sense tocar contingut.
 (Spec 017 + fixos posteriors) i el flaix residual del traspàs natiu→overlay ja no
 s'observa. Tancat.
 
-### 💡 Mode compra: vista de Compra usable al supermercat
-**→ A la cua: Spec 028** (mode compra al súper).
+### ✅ Mode compra: vista de Compra usable al supermercat — INCORPORADA
+**→ Implementada a la Spec 028 (1.0.24+32).** Es conserva el text original de la
+captura com a context.
 
 Fer que la pantalla de Compra funcioni bé com a llista de la compra REAL al
 super (dret, en moviment, una mà ocupada, cops d'ull curts). Descarta la idea
@@ -899,10 +903,9 @@ d'ingredient. Per això passa amb TOTS els ingredients.
 
 ## 9. Higiene de dades i pendents tècnics
 
-### 🔄 Accions en curs (tancament de la ronda del 18/11/2026)
-L'única cosa oberta d'aquesta ronda. S'esborra d'aquí quan es tanca.
-
-1. **Resposta de la revisió d'Apple** (versió iOS).
+### ✅ Accions en curs — cap
+La ronda del 18/11/2026 és tancada: la revisió d'Apple es va resoldre i la versió
+iOS és publicada a l'App Store (desembre 2026).
 
 ### 🔍 Cobertura de maquetació de la passada de densitat (1.0.30)
 La passada de densitat de la 1.0.30 (etiqueta→camp 6→4, padding vertical dels
@@ -949,10 +952,9 @@ nous. No afecta cap usuari real (cadascú veu només el seu grup via RLS). La ne
 va fer amb rigor (transacció amb pre-check + post-check, preservant els 5 grups amb
 events): **de 137 grups → 5**.
 
-**Pendent menor (no bloquejant ara):** abans de Closed Testing, fer el **Pre-launch
-report** de Play per identificar els **2 usuaris/grups** restants que no es van poder
-classificar amb certesa (validar que són de proves abans de qualsevol neteja final).
-Lligat amb §10.
+**~~Pendent menor: Pre-launch report~~ — OBSOLET.** Es volia fer abans de Closed
+Testing per classificar 2 usuaris/grups dubtosos; Closed Testing ja s'ha superat i
+l'app és a producció, així que ha perdut el sentit com a porta.
 
 ### ✅ Translations òrfenes en esborrar — RESOLT a la Spec 026
 En esborrar un ingredient/plat/beguda, les seves files a `translations` (taula
@@ -971,7 +973,11 @@ No urgent ara: el dataset d'onboarding manté una sola membership per usuari.
 
 ## 10. Fites de llançament (camí cap a producció)
 
-### 🔍 Closed Testing (requisit de Google Play)
+### ✅ Closed Testing (requisit de Google Play) — SUPERAT
+**Superat; Android a producció a Google Play** (la 1.0.34+50 es va validar a
+Closed Testing i es va promoure a producció, PR #122). Es conserva el text de
+planificació com a context.
+
 Per promoure de **Internal** a **Closed/Production**, Google exigeix **12 testers
 durant 14 dies continus** — però **NOMÉS per a comptes de desenvolupador personals
 creats després del 13/11/2023**; els d'**organització** o **anteriors** n'estan
@@ -986,7 +992,10 @@ creats després del 13/11/2023**; els d'**organització** o **anteriors** n'esta
   tenir la **store listing completa**.
 - **Bloqueja:** tipus/data del compte; quote de crowdtesting; store listing.
 
-### 💡 Versió iOS (expansió després d'Android)
+### ✅ Versió iOS (expansió després d'Android) — PUBLICADA
+**Publicada a l'App Store (desembre 2026)**, via la Spec 035 (port a iOS, PR #119).
+Es conserva el text de planificació com a context.
+
 Flutter ja compila a iOS, però cal infraestructura i comptes propis:
 - **Compte Apple Developer** (~99 USD/any), **CI d'iOS** (Codemagic), **App Store
   Connect + TestFlight**, i **ajustos específics d'iOS** (permisos Info.plist —
