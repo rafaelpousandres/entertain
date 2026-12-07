@@ -173,7 +173,7 @@ Fora d'abast, capturats com a idees: tipografia (S#1, §6) i llista de compra
 col·laborativa (S#7, §3).
 
 ### 🔄 Spec 036 — Acompanyants, comensals derivats i higiene de release — IMPLEMENTADA, pendent de validació
-**A la branca `spec/036` (versió 1.0.35+51, PR #127), pendent de validació en
+**A la branca `spec/036` (versió 1.0.35+52, PR #127), pendent de validació en
 dispositiu (Closed Testing a Android, TestFlight a iOS).** Incorpora:
 - **S#10 (suggeriment del 05/12/2026)** → A1, acompanyants per convidat ("+N",
   comptadors en persones).
@@ -183,6 +183,15 @@ dispositiu (Closed Testing a Android, TestFlight a iOS).** Incorpora:
   `suggestions.platform`.
 - **CI real del repo** (§9) → Bloc C.
 - **Single-source del manual** (§6) → Bloc D.
+
+**Decisió del director (07/12/2026, opció A):** en afegir un plat, un
+esdeveniment **assegut** proposa els comensals efectius i un **buffet o altre**
+les racions base del plat (es manté la Spec 008 §2.10); la fitxa de racions ho
+explica amb un text d'ajuda quan no és assegut. Descartades: B (buffet també amb
+comensals) i C (fórmula pròpia de buffet, demanaria una spec). Detall a la
+secció «Decisions» de la Spec 036. La validació iOS de la 1.0.35+51 va trobar a
+més que la proposta llegia una còpia desfasada de l'esdeveniment; corregit a la
+**1.0.35+52** (es llegeix del servidor).
 
 ### Google Play Billing
 El flux de pagament que activa premium (§5). Quan les funcions premium (fotos + IA)

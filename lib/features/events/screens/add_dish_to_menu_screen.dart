@@ -132,6 +132,9 @@ class _AddDishToMenuScreenState extends ConsumerState<AddDishToMenuScreen> {
         baseServings: dish.baseServings,
       ),
       alreadyInMenu: alreadyInMenu,
+      // Only when the format is known: on the last-resort path (no event at
+      // all) the sheet makes no claim about where the number comes from.
+      notSeated: event != null && event.format != EventFormat.seated,
     );
   }
 

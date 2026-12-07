@@ -715,5 +715,6 @@
   "guestPeopleCountLabel": "{guests} convidats · {people} persones",
   "headcountModeManual": "Manual",
   "headcountModeFromGuests": "Convidats confirmats",
-  "headcountDerivedHint": "Es compta a partir dels convidats confirmats i els seus acompanyants. A tu no et compta: afegeix-te a la llista si seus a taula."
+  "headcountDerivedHint": "Es compta a partir dels convidats confirmats i els seus acompanyants. A tu no et compta: afegeix-te a la llista si seus a taula.",
+  "addDishServingsNotSeatedHint": "Bufet o un altre format: es proposen les racions del plat. Ajusta-les si cal."
 }

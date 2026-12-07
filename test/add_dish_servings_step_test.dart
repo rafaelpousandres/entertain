@@ -220,4 +220,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(fake.added, [(dishId: 'dish-1', servings: 4)]);
   });
+
+  group('not-seated help text (Spec 036, decision A)', () {
+    testWidgets('buffet: the sheet explains the dish servings', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.buffet);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsOneWidget);
+      // The rule itself is unchanged: the dish's base servings.
+      expect(tester.widget<StepperField>(find.byType(StepperField)).value, 4);
+    });
+
+    testWidgets('other format: same help text', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.other);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsOneWidget);
+    });
+
+    testWidgets('seated: no help text, the headcount is proposed', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.seated);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsNothing);
+      expect(tester.widget<StepperField>(find.byType(StepperField)).value, 12);
+    });
+  });
 }

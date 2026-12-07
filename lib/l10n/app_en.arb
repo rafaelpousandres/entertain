@@ -1289,5 +1289,6 @@
   },
   "headcountModeManual": "Manual",
   "headcountModeFromGuests": "Confirmed guests",
-  "headcountDerivedHint": "Counted from the confirmed guests and their companions. You are not counted: add yourself to the guest list if you'll be at the table."
+  "headcountDerivedHint": "Counted from the confirmed guests and their companions. You are not counted: add yourself to the guest list if you'll be at the table.",
+  "addDishServingsNotSeatedHint": "Buffet or other format: the dish's own servings are proposed. Adjust them if needed."
 }

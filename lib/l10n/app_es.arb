@@ -715,5 +715,6 @@
   "guestPeopleCountLabel": "{guests} invitados · {people} personas",
   "headcountModeManual": "Manual",
   "headcountModeFromGuests": "Invitados confirmados",
-  "headcountDerivedHint": "Se cuenta a partir de los invitados confirmados y sus acompañantes. A ti no te cuenta: añádete a la lista si te sientas a la mesa."
+  "headcountDerivedHint": "Se cuenta a partir de los invitados confirmados y sus acompañantes. A ti no te cuenta: añádete a la lista si te sientas a la mesa.",
+  "addDishServingsNotSeatedHint": "Bufé u otro formato: se proponen las raciones del plato. Ajústalas si hace falta."
 }

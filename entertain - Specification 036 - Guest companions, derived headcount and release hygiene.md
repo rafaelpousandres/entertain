@@ -153,6 +153,33 @@ Markdown, separate from the authoritative content in `tools/docgen/`.
 - Then: promote Android to production; submit iOS for review (reuse the App
   Review notes; no new screen recording unless Apple asks).
 
+## Decisions
+
+Recorded during implementation and device validation (December 2026).
+
+- **D1 — Buffet / other servings (director, 07/12/2026: option A).** When a dish
+  is added to an event, the proposed servings follow Spec 008 §2.10, unchanged:
+  a **seated** event proposes the **effective headcount** (manual or derived from
+  confirmed guests); a **buffet or other** event proposes the **dish's own base
+  servings**. A2's "serving suggestions when adding a dish" therefore applies to
+  seated events. So the buffet number never looks unexplained, the servings
+  sheet shows a help line when the event is not seated ("Buffet or other format:
+  the dish's own servings are proposed. Adjust them if needed.", ca/es/en).
+  Rejected: B (buffet also proposes the headcount — over-sizes shopping when
+  there are many dishes) and C (a buffet-specific formula — a new rule that
+  would need its own specification).
+- **D2 — The proposal reads the event from the server.** Found in iOS validation
+  of 1.0.35+51: the add-dish flow used the client's cached copy of the event,
+  which could predate the last recount or a buffet → seated change, and fell
+  back silently to the dish's base servings. The servings step now reads the
+  event from the server at that moment (the cached copy is only an offline
+  fallback). Shipped in 1.0.35+52.
+- **D3 — Headcount stored, not derived on read (CC, technical, §A3).** The
+  effective headcount lives in `events.guest_count`, kept by database triggers
+  in `from_guests` mode, so every consumer (screens, PDF, `menu-wizard`) reads
+  one value. Duplicating an event keeps its headcount mode; in `from_guests` the
+  copy starts from its (all pending) guest list.
+
 ## Acceptance criteria
 
 1. Companions editable per guest; "+N" and people totals correct in the list and
