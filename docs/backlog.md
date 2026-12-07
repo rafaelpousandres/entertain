@@ -50,6 +50,18 @@
 > **026–029 són orientatius**: el real serà el següent lliure en redactar cada
 > spec. Captura la direcció, no un compromís de dates. El detall viu a cada secció.
 
+### 🔜 Primera millora de la propera versió — Avís per ajustar les racions quan canvien els comensals (opció C)
+**Decisió del director (07/12/2026).** Quan canvien els comensals (edició manual
+o recompte en mode confirmats), els plats que ja són al menú **no s'ajusten
+sols**: es manté el comportament de la Spec 036, que només afecta la proposta
+dels plats que s'afegeixen després. A la propera versió, el Menú mostrarà un
+avís del tipus «Els comensals han passat de X a Y — Ajusta les racions» amb un
+botó que aplica la regla a **tots** els plats del menú: assegut → comensals
+efectius; buffet/altre → no es toquen. Origen: la validació iOS de la 1.0.35
+(build 6), on els plats de la demo a 10 racions en un esdeveniment de 9 persones
+semblaven un error. Spec pròpia pendent de redactar a claude.ai. Registrat també
+a la Spec 036 (Decisions, D4).
+
 ### ✅ Spec 025 — Catàleg ric + polits — INCORPORADA
 **A `main`, validada al Pixel** (PR #78). Multilingüe (ingredients/plats/begudes
 reusant `translations` + helpers `translate-name`/`backfill-name-i18n`, noms en
@@ -192,6 +204,10 @@ comensals) i C (fórmula pròpia de buffet, demanaria una spec). Detall a la
 secció «Decisions» de la Spec 036. La validació iOS de la 1.0.35+51 va trobar a
 més que la proposta llegia una còpia desfasada de l'esdeveniment; corregit a la
 **1.0.35+52** (es llegeix del servidor).
+
+**Decisió del director (07/12/2026, D4):** quan canvien els comensals, els plats
+ja afegits no s'ajusten sols; l'avís per ajustar-los (opció C) és la primera
+millora de la propera versió (vegeu-la a dalt, a la cua).
 
 ### Google Play Billing
 El flux de pagament que activa premium (§5). Quan les funcions premium (fotos + IA)

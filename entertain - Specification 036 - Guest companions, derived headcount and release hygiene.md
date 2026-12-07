@@ -179,6 +179,17 @@ Recorded during implementation and device validation (December 2026).
   in `from_guests` mode, so every consumer (screens, PDF, `menu-wizard`) reads
   one value. Duplicating an event keeps its headcount mode; in `from_guests` the
   copy starts from its (all pending) guest list.
+- **D4 — Dishes already on the menu are not resized (director, 07/12/2026).**
+  When the headcount changes (manual edit, or a recount in `from_guests`
+  mode), the servings of dishes already on the menu stay as they are: Spec 036
+  only changes the proposal for dishes added afterwards. Context: iOS
+  validation of 1.0.35 (build 6) flagged demo dishes at 10 servings in a
+  9-person event; they were the demo's seeded dishes, not a fault in the
+  add-dish proposal. **Next version (outside this spec): option C** — a notice
+  on the Menu tab ("Headcount changed from X to Y — Adjust servings") with a
+  button that applies the rule to every dish on the menu (seated: effective
+  headcount; buffet / other: left untouched). It will get its own
+  specification.
 
 ## Acceptance criteria
 
