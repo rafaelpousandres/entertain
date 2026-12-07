@@ -138,8 +138,11 @@ document.
 - **Main branch always shippable.** Work on feature branches with pull
   requests. The gate is **CI** (GitHub Actions `CI` workflow: `flutter analyze`
   clean + full `flutter test` green, on every PR to `main` and every push to
-  `main`; Spec 036) plus the on-device validation below. Nothing is merged that
-  leaves `main` in a non-shippable state.
+  `main`; Spec 036) plus the on-device validation below. Branch protection on
+  `main` (since 7 December 2026) requires the `analyze + test` check before a
+  merge, so every change — docs included — goes through a PR (admins can
+  bypass it; don't). Nothing is merged that leaves `main` in a non-shippable
+  state.
 - **Lean first.** Each phase is a coherent, usable, shippable release.
   Implement the minimal scope of the current specification; do not add
   unrequested functionality.

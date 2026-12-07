@@ -15,7 +15,7 @@
 > **Cua de specs (planificada):** 025 catàleg ric ✅ · 026 polits + descobribilitat ✅ ·
 > 027 full resum (PDF al client) + splash + sync hints ✅ · 028 mode compra al súper ✅ (1.0.24) ·
 > 029 convidats Capa 2 ✅ (gestió manual; RSVP web aparcat) · 034 millores d'UX del primer feedback ✅ (1.0.32) ·
-> 035 port a iOS ✅ · 036 acompanyants, comensals derivats, CI i manual únic 🔄 (1.0.35) ·
+> 035 port a iOS ✅ · 036 acompanyants, comensals derivats, CI i manual únic ✅ (1.0.35) ·
 > Google Play Billing. (Detall just a sota.)
 
 > **Estratègia de tancament de scope.** L'abast de funcionalitats **es va tancar
@@ -40,7 +40,7 @@
 7. **Limitacions conegudes**
 8. **Decisions descartades** (per no tornar-hi)
 9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026); 🔄 migració a Xcode 27 / iOS 27 SDK (límit març 2027)
-10. **Fites de llançament** — Closed Testing ✅ i producció a Google Play ✅, versió iOS ✅ (App Store)
+10. **Fites de llançament** — Closed Testing ✅ i producció a Google Play ✅, versió iOS ✅ (App Store); 1.0.35 enviada a revisió a les dues botigues (07/12/2026)
 
 ---
 
@@ -184,9 +184,12 @@ canvi d'esquema de BD ni d'Edge Functions.
 Fora d'abast, capturats com a idees: tipografia (S#1, §6) i llista de compra
 col·laborativa (S#7, §3).
 
-### 🔄 Spec 036 — Acompanyants, comensals derivats i higiene de release — IMPLEMENTADA, pendent de validació
-**A la branca `spec/036` (versió 1.0.35+52, PR #127), pendent de validació en
-dispositiu (Closed Testing a Android, TestFlight a iOS).** Incorpora:
+### ✅ Spec 036 — Acompanyants, comensals derivats i higiene de release — INCORPORADA (1.0.35)
+**1.0.35 enviada a revisió a les dues botigues, 07/12/2026:** Android 1.0.35+52 a
+revisió de producció a Google Play (rollout 100%) i iOS 1.0.35 build 6
+(`dc68b96`) a App Review, amb el «What's New» en/ca/es. Validada abans pel
+director en dispositiu (Closed Testing i TestFlight) i fusionada a `main` amb el
+PR #127 (`9bb8066`). Incorpora:
 - **S#10 (suggeriment del 05/12/2026)** → A1, acompanyants per convidat ("+N",
   comptadors en persones).
 - **S#9 (suggeriment del 05/12/2026)** → A2, comensals derivats dels convidats
@@ -995,7 +998,9 @@ que encara no coneixem.
 
 ### ✅ CI real del repo — INCORPORADA a la Spec 036 (Bloc C)
 Workflow `CI` de GitHub Actions (`.github/workflows/ci.yml`): `flutter analyze` +
-`flutter test` a cada PR a `main` i a cada push a `main`, Flutter 3.44.6. El
+`flutter test` a cada PR a `main` i a cada push a `main`, Flutter 3.44.6.
+**Protecció de branca de `main` activa (07/12/2026):** cal el check
+«analyze + test» verd per fer merge (els administradors la poden saltar). El
 text de sota es conserva com a context.
 
 **Text original:**
@@ -1059,6 +1064,8 @@ creats després del 13/11/2023**; els d'**organització** o **anteriors** n'esta
 
 ### ✅ Versió iOS (expansió després d'Android) — PUBLICADA
 **Publicada a l'App Store (desembre 2026)**, via la Spec 035 (port a iOS, PR #119).
+**1.0.35 enviada a revisió a les dues botigues, 07/12/2026** (Android 1.0.35+52
+a producció, rollout 100%; iOS build 6 a App Review).
 Es conserva el text de planificació com a context.
 
 Flutter ja compila a iOS, però cal infraestructura i comptes propis:
