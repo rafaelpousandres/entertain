@@ -80,7 +80,10 @@ Sortida: `build/app/outputs/bundle/release/app-release.aab`.
 Els warnings de KGP (Kotlin Gradle Plugin) i de tree-shaking de fonts són
 habituals i inofensius.
 
-Recomanat abans de construir: `flutter analyze` i `flutter test` verds.
+Abans de construir: la CI del PR verda (workflow `CI` de GitHub Actions:
+`flutter analyze` + `flutter test`, Spec 036) i, en local, la mateixa suite verda.
+La porta de merge és **CI verda + validació en dispositiu** (Closed Testing a
+Android, TestFlight a iOS).
 
 ---
 
@@ -135,6 +138,22 @@ workflow `ios-testflight` de `codemagic.yaml`, sempre engegat **a mà**.
 
 - **Flutter fixat a 3.44.6** al workflow. Si es canvia la versió local, cal
   canviar-la també allà.
+- **Xcode fixat a 26.6** (mai `latest`): a finals de novembre del 2026
+  Codemagic va moure `latest` a Xcode 27.2 i el build 4 (1.0.35) va fallar en
+  arxivar. Passar a 27.x és una passada pròpia i deliberada. El primer pas del
+  workflow comprova la versió, i un test (`ios_build_pinning_test.dart`) impedeix
+  tornar a `latest`.
+- **Data límit del pin: març 2027.** Avís d'Apple ITMS-90725 (build 5,
+  1.0.35): a partir d'abril del 2027 cal compilar amb l'SDK d'iOS 27 (Xcode 27
+  o posterior). La migració (Flutter i plugins compatibles, treure el pin a
+  26.6, verificar amb un build real) és la tanda «Migració a Xcode 27 / iOS 27
+  SDK» del backlog (§9, «Accions en curs»).
+- **Pods al mínim de l'app:** el `post_install` del `Podfile` puja a 15.0 tots
+  els pods que declaren un deployment target inferior (9.0 / 13.0).
+- **Si el build falla:** el pas «Build the signed IPA» imprimeix els errors
+  reals de `xcodebuild` (el resum de flutter els amaga) i desa el log verbós,
+  amb la clau de Supabase esborrada, com a artefacte
+  (`/tmp/xcodebuild_logs/flutter_build_ipa.log`).
 - **Número de build d'iOS:** és el comptador de builds del projecte a Codemagic
   (`PROJECT_BUILD_NUMBER`), independent del `versionCode` d'Android. El nom de
   versió surt del `pubspec.yaml`, com a Android.

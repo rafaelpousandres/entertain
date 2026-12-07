@@ -31,12 +31,14 @@ class _FakeSuggestionsRepository extends SuggestionsRepository {
     required String? userId,
     required String? appVersion,
     required String text,
+    String? platform,
   }) async {
     inserted.add({
       'group_id': groupId,
       'user_id': userId,
       'app_version': appVersion,
       'text': text,
+      'platform': platform,
     });
   }
 
@@ -78,6 +80,9 @@ void main() {
     // Row inserted with the text and the captured app version.
     expect(fake.inserted.length, 1);
     expect(fake.inserted.first['text'], 'Add a dark mode');
+    // Spec 036 Block B: the platform travels with the suggestion (the test
+    // binding reports Android).
+    expect(fake.inserted.first['platform'], 'android');
     expect(fake.inserted.first['app_version'], '1.0.16+17');
     expect(fake.inserted.first['group_id'], 'group-1');
 
@@ -100,5 +105,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fake.inserted, isEmpty);
+  });
+
+  test('suggestionPlatform maps only the two store platforms', () {
+    expect(suggestionPlatform(TargetPlatform.android), 'android');
+    expect(suggestionPlatform(TargetPlatform.iOS), 'ios');
+    expect(suggestionPlatform(TargetPlatform.macOS), isNull);
+    expect(suggestionPlatform(TargetPlatform.linux), isNull);
   });
 }

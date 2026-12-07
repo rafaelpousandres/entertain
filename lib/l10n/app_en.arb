@@ -1273,5 +1273,22 @@
   "aiConsentPolicyLink": "Privacy policy",
   "@aiConsentPolicyLink": {},
   "aiConsentAccept": "I agree, continue",
-  "@aiConsentAccept": {}
+  "@aiConsentAccept": {},
+  "guestCompanionsLabel": "Companions",
+  "guestCompanionsHint": "People this guest brings whom you don't contact directly.",
+  "guestPeopleCountLabel": "{guests} guests · {people} people",
+  "@guestPeopleCountLabel": {
+    "placeholders": {
+      "guests": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "headcountModeManual": "Manual",
+  "headcountModeFromGuests": "Confirmed guests",
+  "headcountDerivedHint": "Counted from the confirmed guests and their companions. You are not counted: add yourself to the guest list if you'll be at the table.",
+  "addDishServingsNotSeatedHint": "Buffet or other format: the dish's own servings are proposed. Adjust them if needed."
 }

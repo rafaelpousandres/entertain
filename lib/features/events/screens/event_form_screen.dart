@@ -9,11 +9,12 @@ import '../../../theme/app_typography.dart';
 import '../../../ui/app_form_field.dart';
 import '../../../ui/edit_scaffold.dart';
 import '../../../ui/segmented_choice.dart';
-import '../../../ui/stepper_field.dart';
 import '../data/event.dart';
 import '../data/event_draft.dart';
 import '../data/events_providers.dart';
+import '../data/guest_invitation.dart';
 import '../widgets/event_formatters.dart';
+import '../widgets/headcount_field.dart';
 
 /// Create / edit form for an event (spec 003 §2.3).
 ///
@@ -85,6 +86,26 @@ class _EventFormState extends ConsumerState<_EventForm> {
 
   void _markDirty() {
     if (!_dirty) setState(() => _dirty = true);
+  }
+
+  /// Spec 036 §A2 — live preview of the derived headcount. A new event has no
+  /// guests yet, so it starts at 0 until guests confirm.
+  int? _derivedHeadcount() {
+    final id = widget.eventId;
+    if (id == null) return 0;
+    final guests = ref.watch(eventGuestsProvider(id)).value;
+    return guests == null ? null : derivedHeadcount(guests);
+  }
+
+  /// Back to manual keeps the last derived value as the starting number (the
+  /// stepper's floor is 1).
+  void _switchHeadcountMode(HeadcountMode mode) {
+    if (mode == HeadcountMode.manual &&
+        _draft.headcountMode == HeadcountMode.fromGuests) {
+      final derived = _derivedHeadcount();
+      if (derived != null) _draft.guestCount = derived < 1 ? 1 : derived;
+    }
+    _draft.headcountMode = mode;
   }
 
   @override
@@ -229,7 +250,10 @@ class _EventFormState extends ConsumerState<_EventForm> {
       builder: (dctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(l10n.eventDatePromptTitle, style: AppTypography.sectionTitle),
+        title: Text(
+          l10n.eventDatePromptTitle,
+          style: AppTypography.sectionTitle,
+        ),
         content: Text(
           l10n.eventDatePromptBody,
           style: AppTypography.body.copyWith(color: AppColors.textSecondary),
@@ -240,14 +264,18 @@ class _EventFormState extends ConsumerState<_EventForm> {
             onPressed: () => Navigator.of(dctx).pop(false),
             child: Text(
               l10n.eventDatePromptSkip,
-              style: AppTypography.button.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.button.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(dctx).pop(true),
             child: Text(
               l10n.eventDatePromptAdd,
-              style: AppTypography.button.copyWith(color: AppColors.accentSecondary),
+              style: AppTypography.button.copyWith(
+                color: AppColors.accentSecondary,
+              ),
             ),
           ),
         ],
@@ -462,15 +490,18 @@ class _EventFormState extends ConsumerState<_EventForm> {
             ],
           ),
           const SizedBox(height: 16),
-          FieldLabel(
-            label: l10n.fieldGuestCountLabel,
-            child: StepperField(
-              value: _draft.guestCount,
-              onChanged: (v) => setState(() {
-                _dirty = true;
-                _draft.guestCount = v;
-              }),
-            ),
+          HeadcountField(
+            mode: _draft.headcountMode,
+            manualValue: _draft.guestCount,
+            derivedValue: _derivedHeadcount(),
+            onModeChanged: (m) => setState(() {
+              _dirty = true;
+              _switchHeadcountMode(m);
+            }),
+            onManualChanged: (v) => setState(() {
+              _dirty = true;
+              _draft.guestCount = v;
+            }),
           ),
           const SizedBox(height: 16),
           FieldLabel(

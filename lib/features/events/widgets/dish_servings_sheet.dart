@@ -20,6 +20,7 @@ Future<int?> showDishServingsSheet(
   required String dishName,
   required int initialServings,
   bool alreadyInMenu = false,
+  bool notSeated = false,
 }) {
   return showModalBottomSheet<int>(
     context: context,
@@ -32,6 +33,7 @@ Future<int?> showDishServingsSheet(
       dishName: dishName,
       initialServings: initialServings,
       alreadyInMenu: alreadyInMenu,
+      notSeated: notSeated,
     ),
   );
 }
@@ -41,11 +43,17 @@ class _DishServingsSheet extends StatefulWidget {
     required this.dishName,
     required this.initialServings,
     required this.alreadyInMenu,
+    required this.notSeated,
   });
 
   final String dishName;
   final int initialServings;
   final bool alreadyInMenu;
+
+  /// Spec 036 (director's decision A): a buffet / other event proposes the
+  /// dish's own servings, not the headcount (Spec 008 §2.10); the sheet says
+  /// so, so the number never looks unexplained.
+  final bool notSeated;
 
   @override
   State<_DishServingsSheet> createState() => _DishServingsSheetState();
@@ -94,6 +102,16 @@ class _DishServingsSheetState extends State<_DishServingsSheet> {
               ),
             ),
             const SizedBox(height: 8),
+            if (widget.notSeated) ...[
+              Text(
+                l10n.addDishServingsNotSeatedHint,
+                key: const ValueKey('servings-not-seated-hint'),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
             Text(l10n.addDishServingsHint, style: AppTypography.caption),
             const SizedBox(height: 16),
             PrimaryButton(

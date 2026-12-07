@@ -1,7 +1,7 @@
 # entertain — Detailed data model
 
-> Draft for review and approval. Version 0.4 (`translations` read policy scoped
-> to the translated entity, November 2026).
+> Draft for review and approval. Version 0.5 (guest companions, derived
+> headcount and suggestion platform — Spec 036, December 2026).
 > Model of the **complete vision**. The lean MVP implements a subset of it; the
 > phases activate the rest without redesigning anything. Each entity indicates
 > the phase in which it is activated.
@@ -137,9 +137,26 @@ User ↔ group relationship. In the MVP, a single member with `role = owner`.
 | address | text | Nullable. |
 | latitude | numeric | Nullable. |
 | longitude | numeric | Nullable. |
-| guest_count | integer | Number of guests (decision Q6). Default value of `servings`. |
+| guest_count | integer | Number of guests (decision Q6). Default value of `servings`. Always the **effective** headcount: in `from_guests` mode the database keeps it equal to the derived value (Spec 036), so every reader uses this column. |
+| headcount_mode | text | `manual` (default) \| `from_guests` (check). Spec 036 §A2. In `from_guests`, `guest_count` = Σ over **confirmed** `event_guests` of (1 + `companions`); the host is not counted. Maintained by triggers `events_apply_headcount_mode` (BEFORE INSERT/UPDATE on `events`) and `event_guests_sync_headcount` (AFTER INSERT/UPDATE/DELETE on `event_guests`, locks the event row first so concurrent edits serialise), both via `event_derived_headcount(event_id)`. Switching back to `manual` keeps the last value. |
 | notes | text | Nullable. |
 | ~~status~~ | ~~enum(planning,confirmed,done)~~ | **Dropped (Spec 010 §2.6).** Unused since Spec 008 §2.4 derived event status (in_preparation / ready / past) at the UI layer from the date and ingredient states. The `event_status` enum type is left in place, unreferenced. |
+
+#### `event_guests` — Guest of an event · Phase 0 (Spec 023 / 029 / 036)
+Per-event guest list, managed by hand (Spec 029). Retro-documented in 0.5; only
+the columns relevant to the model are listed.
+
+| Field | Type | Notes |
+|---|---|---|
+| event_id | uuid | FK → events (cascade). |
+| group_id | uuid | FK → groups (cascade); RLS by `is_group_member`. |
+| name | text | |
+| phone / email | text | Nullable; at least one is needed to send an invitation. |
+| state | text | `pendent` \| `confirmat` \| `excusat` (check). |
+| invited_at | timestamptz | Nullable. Set when the invitation is sent. |
+| diet_vegetarian / diet_vegan / diet_gluten_free | boolean | Set by hand by the host (Spec 029). |
+| rsvp_token | uuid | Unused while the RSVP web is parked (Spec 029). |
+| companions | integer | **Spec 036 §A1.** Not null, default 0, check ≥ 0. People the guest brings whom the host does not contact; they follow the guest's `state` and count in the derived headcount. |
 
 #### `persons` — Person · Phase 1 🗑
 Contacts: guests, cooks, etc. Independent of `profiles`.
@@ -539,6 +556,18 @@ each group's own ingredients, dishes and drinks.
 > table outside an explicit system-content allowlist may end with an open
 > SELECT policy) and `supabase/checks/translations_rls_check.sql`.
 
+#### `suggestions` — User suggestion · Phase 0 (Spec 021 / 036)
+Free-text feedback sent from Settings, inserted by the client under RLS.
+Retro-documented in 0.5.
+
+| Field | Type | Notes |
+|---|---|---|
+| group_id | uuid | FK → groups (set null). |
+| user_id | uuid | FK → auth.users (set null). |
+| text | text | |
+| app_version | text | Captured by the client. |
+| platform | text | **Spec 036 Block B.** Nullable; `android` \| `ios` (check). Filled by the client on insert; rows before December 2026 are null. |
+
 #### `message_templates` — Message template · Phase 0
 Default (system) template and per-group customization; orders snapshot it
 (decision B2).
@@ -726,6 +755,16 @@ is planned:
 ---
 
 ## 9. Change log
+
+- **0.5** — Spec 036 (December 2026), migrations `20261206000000_guest_companions_headcount_mode`
+  and `20261206000100_suggestions_platform` (additive; rollbacks in
+  `supabase/rollbacks/`):
+  - `event_guests.companions` and `events.headcount_mode`, with the derived
+    headcount kept in `events.guest_count` by triggers (§3.2). The demo clone
+    (`_seed_demo_into`) copies both columns.
+  - `suggestions.platform` (§3.9).
+  - Retro-documented `event_guests` (Spec 023/029) and `suggestions` (Spec 021),
+    which were live but missing from this model.
 
 - **0.4** — `translations` read policy (November 2026):
   - The SELECT policy of `translations` is no longer open to every

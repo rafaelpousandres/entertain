@@ -13,6 +13,7 @@ from content import TAGLINE, VERSION, STARTER
 from content_manual_en import MANUAL
 from content_manual_caes import MANUAL_CA, MANUAL_ES
 from content_teaser_tester import TEASER, TESTER
+from web import write_web_manuals
 MANUAL["ca"] = MANUAL_CA; MANUAL["es"] = MANUAL_ES
 
 GREEN=HexColor("#1F6B52"); ORANGE=HexColor("#D6603A"); BROWN=HexColor("#3D2B1F")
@@ -254,3 +255,5 @@ if __name__=="__main__":
     for lang in ("en","ca","es"):
         render_starter(lang); render_manual(lang); render_teaser(lang); render_tester(lang)
     print("\nAll done →",OUTDIR)
+    # Same content, web pages (docs/manual/ en + ca + es) — Spec 036 Block D.
+    write_web_manuals()

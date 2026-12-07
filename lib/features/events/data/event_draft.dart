@@ -11,6 +11,7 @@ class EventDraft {
     required this.type,
     required this.format,
     required this.guestCount,
+    this.headcountMode = HeadcountMode.manual,
     this.eventDate,
     this.eventTime,
     this.locationName,
@@ -32,6 +33,7 @@ class EventDraft {
     type: event.type,
     format: event.format,
     guestCount: event.guestCount,
+    headcountMode: event.headcountMode,
     eventDate: event.eventDate,
     eventTime: event.eventTime,
     locationName: event.locationName,
@@ -43,6 +45,10 @@ class EventDraft {
   EventType type;
   EventFormat format;
   int guestCount;
+
+  /// Spec 036 §A2. In [HeadcountMode.fromGuests] the [guestCount] sent is
+  /// ignored: the database recomputes it from the guest list.
+  HeadcountMode headcountMode;
   DateTime? eventDate;
   TimeOfDay? eventTime;
   String? locationName;
@@ -63,6 +69,7 @@ class EventDraft {
       'event_time': eventTime == null ? null : formatTimeForDb(eventTime!),
       'location_name': _nullIfBlank(locationName),
       'guest_count': guestCount,
+      'headcount_mode': headcountMode.wire,
       'notes': _nullIfBlank(notes),
       'invitation_text': _nullIfBlank(invitationText),
     };

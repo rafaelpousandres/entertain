@@ -43,6 +43,7 @@ class _FakeEvents extends EventsRepository {
       bool dietVegetarian,
       bool dietVegan,
       bool dietGlutenFree,
+      int companions,
     })
   >
   added = [];
@@ -57,6 +58,7 @@ class _FakeEvents extends EventsRepository {
     bool dietVegetarian = false,
     bool dietVegan = false,
     bool dietGlutenFree = false,
+    int companions = 0,
   }) async {
     added.add((
       name: name,
@@ -66,6 +68,7 @@ class _FakeEvents extends EventsRepository {
       dietVegetarian: dietVegetarian,
       dietVegan: dietVegan,
       dietGlutenFree: dietGlutenFree,
+      companions: companions,
     ));
   }
 }

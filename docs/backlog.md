@@ -15,7 +15,8 @@
 > **Cua de specs (planificada):** 025 catàleg ric ✅ · 026 polits + descobribilitat ✅ ·
 > 027 full resum (PDF al client) + splash + sync hints ✅ · 028 mode compra al súper ✅ (1.0.24) ·
 > 029 convidats Capa 2 ✅ (gestió manual; RSVP web aparcat) · 034 millores d'UX del primer feedback ✅ (1.0.32) ·
-> 035 port a iOS ✅ · Google Play Billing. (Detall just a sota.)
+> 035 port a iOS ✅ · 036 acompanyants, comensals derivats, CI i manual únic 🔄 (1.0.35) ·
+> Google Play Billing. (Detall just a sota.)
 
 > **Estratègia de tancament de scope.** L'abast de funcionalitats **es va tancar
 > conscientment a la Spec 029**, i les specs **028** (compra en persona, 1.0.24) i
@@ -38,7 +39,7 @@
 6. **Polits i millores menors**
 7. **Limitacions conegudes**
 8. **Decisions descartades** (per no tornar-hi)
-9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026)
+9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026); 🔄 migració a Xcode 27 / iOS 27 SDK (límit març 2027)
 10. **Fites de llançament** — Closed Testing ✅ i producció a Google Play ✅, versió iOS ✅ (App Store)
 
 ---
@@ -48,6 +49,18 @@
 > Seqüència decidida en el triatge, ordenada **simple → complex**. Els números
 > **026–029 són orientatius**: el real serà el següent lliure en redactar cada
 > spec. Captura la direcció, no un compromís de dates. El detall viu a cada secció.
+
+### 🔜 Primera millora de la propera versió — Avís per ajustar les racions quan canvien els comensals (opció C)
+**Decisió del director (07/12/2026).** Quan canvien els comensals (edició manual
+o recompte en mode confirmats), els plats que ja són al menú **no s'ajusten
+sols**: es manté el comportament de la Spec 036, que només afecta la proposta
+dels plats que s'afegeixen després. A la propera versió, el Menú mostrarà un
+avís del tipus «Els comensals han passat de X a Y — Ajusta les racions» amb un
+botó que aplica la regla a **tots** els plats del menú: assegut → comensals
+efectius; buffet/altre → no es toquen. Origen: la validació iOS de la 1.0.35
+(build 6), on els plats de la demo a 10 racions en un esdeveniment de 9 persones
+semblaven un error. Spec pròpia pendent de redactar a claude.ai. Registrat també
+a la Spec 036 (Decisions, D4).
 
 ### ✅ Spec 025 — Catàleg ric + polits — INCORPORADA
 **A `main`, validada al Pixel** (PR #78). Multilingüe (ingredients/plats/begudes
@@ -170,6 +183,31 @@ canvi d'esquema de BD ni d'Edge Functions.
 
 Fora d'abast, capturats com a idees: tipografia (S#1, §6) i llista de compra
 col·laborativa (S#7, §3).
+
+### 🔄 Spec 036 — Acompanyants, comensals derivats i higiene de release — IMPLEMENTADA, pendent de validació
+**A la branca `spec/036` (versió 1.0.35+52, PR #127), pendent de validació en
+dispositiu (Closed Testing a Android, TestFlight a iOS).** Incorpora:
+- **S#10 (suggeriment del 05/12/2026)** → A1, acompanyants per convidat ("+N",
+  comptadors en persones).
+- **S#9 (suggeriment del 05/12/2026)** → A2, comensals derivats dels convidats
+  confirmats (l'amfitrió no es compta).
+- **Plataforma dels suggeriments (troballa del triatge)** → Bloc B,
+  `suggestions.platform`.
+- **CI real del repo** (§9) → Bloc C.
+- **Single-source del manual** (§6) → Bloc D.
+
+**Decisió del director (07/12/2026, opció A):** en afegir un plat, un
+esdeveniment **assegut** proposa els comensals efectius i un **buffet o altre**
+les racions base del plat (es manté la Spec 008 §2.10); la fitxa de racions ho
+explica amb un text d'ajuda quan no és assegut. Descartades: B (buffet també amb
+comensals) i C (fórmula pròpia de buffet, demanaria una spec). Detall a la
+secció «Decisions» de la Spec 036. La validació iOS de la 1.0.35+51 va trobar a
+més que la proposta llegia una còpia desfasada de l'esdeveniment; corregit a la
+**1.0.35+52** (es llegeix del servidor).
+
+**Decisió del director (07/12/2026, D4):** quan canvien els comensals, els plats
+ja afegits no s'ajusten sols; l'avís per ajustar-los (opció C) és la primera
+millora de la propera versió (vegeu-la a dalt, a la cua).
 
 ### Google Play Billing
 El flux de pagament que activa premium (§5). Quan les funcions premium (fotos + IA)
@@ -672,12 +710,12 @@ el sistema de disseny i la identitat de marca; no s'actua amb un sol punt de
 dades.
 - On va: sistema de disseny · Quan: revisar si més usuaris ho demanen · Bloqueja: res
 
-### 💡 Single-source del manual (web vs PDF)
-El contingut autoritatiu (amb CA/ES) viu ara als mòduls Python de `tools/docgen/`;
-la web (`docs/manual/index.md`, GitHub Pages) es manté en Markdown EN a part.
-Resoldre en una passada pròpia: decidir si retirem el manual web, el generem des
-del mateix joc de contingut, o el mantenim com a còpia EN. Decisió de producte
-pendent.
+### ✅ Single-source del manual (web vs PDF) — INCORPORADA a la Spec 036 (Bloc D)
+El manual web es genera des de `tools/docgen/` (`web.py`, cridat per
+`render.py`): anglès a la URL actual (Support URL de l'App Store), català i
+castellà enllaçats, línia de contacte a cada pàgina. Un test fa córrer
+`web.py --check`, així que una edició a mà o un canvi de contingut sense
+regenerar posa la porta en vermell.
 
 ### ✅ La foto auto de l'assistent no apareix com a capçalera de la fitxa
 **Resolt a la Spec 021 (B1):** la inserció de `media` de l'assistent es va alinear
@@ -738,7 +776,13 @@ query). La foto és il·lustrativa i editable després.
 - **Quan:** aviat; millora de qualitat percebuda alta, cost baix, una passada.
 - Cap és greu (tot editable després), però "un sol error fa dubtar de tot".
 
-### 🔄 Preomplir el camp de cerca d'stock amb el nom de l'entitat (idioma local + anglès)
+### ✅ Preomplir el camp de cerca d'stock amb el nom de l'entitat (idioma local + anglès) — FET (1.0.21)
+**Verificat a la Spec 036 (Bloc E): la part bilingüe ja és a l'app des de la
+1.0.21+27 (Spec 025, PR #78).** `photoSearchTerm` (`catalog_naming.dart`)
+compon el nom local + el nom anglès (sense repetir-lo si coincideix), i els
+editors de plat, ingredient i beguda el passen com a cerca inicial de Pexels.
+El text de sota es conserva com a context.
+
 **Part SIMPLE ✅ (Spec 021, B6):** la cerca es preomple amb el nom de l'entitat tal
 qual (idioma local). **Part BILINGÜE (local + anglès) PENDENT:** el terme amb
 anglès depèn de tenir el nom anglès, que arriba amb els **ingredients multilingües**
@@ -903,9 +947,25 @@ d'ingredient. Per això passa amb TOTS els ingredients.
 
 ## 9. Higiene de dades i pendents tècnics
 
-### ✅ Accions en curs — cap
+### 🔄 Accions en curs
 La ronda del 18/11/2026 és tancada: la revisió d'Apple es va resoldre i la versió
 iOS és publicada a l'App Store (desembre 2026).
+
+- **Migració a Xcode 27 / iOS 27 SDK — data límit: març 2027.** Apple va enviar
+  l'avís ITMS-90725 sobre el build 5 d'iOS (1.0.35): està compilat amb l'SDK
+  d'iOS 26.5 i, **a partir d'abril del 2027**, App Store Connect només acceptarà
+  apps compilades amb l'SDK d'iOS 27 o posterior (Xcode 27 o posterior). No
+  bloqueja la 1.0.35, que es queda amb Xcode 26.6. Tanda pròpia:
+  1. Pujar Flutter a una versió compatible amb Xcode 27 i comprovar que els
+     plugins (i els seus pods) compilen amb l'SDK d'iOS 27; actualitzar els
+     que calgui.
+  2. Treure el pin a 26.6 de `codemagic.yaml` i fixar la versió 27.x triada
+     (mai `latest`); actualitzar la comprovació del workflow i
+     `ios_build_pinning_test.dart`. Si canvia Flutter, canviar-lo també al
+     workflow de CI, a Codemagic i en local.
+  3. Verificar-ho amb un build real a Codemagic pujat a TestFlight i provat en
+     dispositiu.
+  Detall del pin actual: `docs/build-and-release.md` §7.
 
 ### 🔍 Cobertura de maquetació de la passada de densitat (1.0.30)
 La passada de densitat de la 1.0.30 (etiqueta→camp 6→4, padding vertical dels
@@ -933,7 +993,12 @@ constància del resultat aquí o en un test si en surt un invariant. Context: el
 guardià e2e de vídues ja cobreix el símptoma conegut; l'auditoria busca els
 que encara no coneixem.
 
-### 🔴 CI real del repo — PRIORITAT
+### ✅ CI real del repo — INCORPORADA a la Spec 036 (Bloc C)
+Workflow `CI` de GitHub Actions (`.github/workflows/ci.yml`): `flutter analyze` +
+`flutter test` a cada PR a `main` i a cada push a `main`, Flutter 3.44.6. El
+text de sota es conserva com a context.
+
+**Text original:**
 El CLAUDE.md afirmava que hi havia CI (GitHub Actions) i el repo **no en té
 cap** — cap workflow ni cap check als PRs (verificat el juliol 2026, tanda
 1.0.29). El CLAUDE.md ja ho diu correctament: **avui la porta és la suite

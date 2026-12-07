@@ -20,7 +20,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// BEFORE the dish lands, pre-filled with the format-dependent default.
 
 class _FakeEventsRepository extends EventsRepository {
-  _FakeEventsRepository()
+  _FakeEventsRepository(this.format)
     : super(
         SupabaseClient(
           'http://localhost',
@@ -29,7 +29,12 @@ class _FakeEventsRepository extends EventsRepository {
         ),
       );
 
+  final EventFormat format;
   final List<({String dishId, int? servings})> added = [];
+
+  // Spec 036: the servings step reads the event from the server.
+  @override
+  Future<Event> fetchEvent(String id) async => _event(format);
 
   @override
   Future<void> addDishToEvent({
@@ -65,7 +70,7 @@ Future<_FakeEventsRepository> _openPicker(
   required EventFormat format,
   List<EventDish> inMenu = const [],
 }) async {
-  final fake = _FakeEventsRepository();
+  final fake = _FakeEventsRepository(format);
   final router = GoRouter(
     initialLocation: '/menu',
     routes: [
@@ -214,5 +219,28 @@ void main() {
     await tester.tap(find.text('Add copy'));
     await tester.pumpAndSettle();
     expect(fake.added, [(dishId: 'dish-1', servings: 4)]);
+  });
+
+  group('not-seated help text (Spec 036, decision A)', () {
+    testWidgets('buffet: the sheet explains the dish servings', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.buffet);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsOneWidget);
+      // The rule itself is unchanged: the dish's base servings.
+      expect(tester.widget<StepperField>(find.byType(StepperField)).value, 4);
+    });
+
+    testWidgets('other format: same help text', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.other);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsOneWidget);
+    });
+
+    testWidgets('seated: no help text, the headcount is proposed', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _openPicker(tester, format: EventFormat.seated);
+      expect(find.text(l10n.addDishServingsNotSeatedHint), findsNothing);
+      expect(tester.widget<StepperField>(find.byType(StepperField)).value, 12);
+    });
   });
 }

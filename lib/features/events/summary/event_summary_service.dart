@@ -34,8 +34,10 @@ import '../../shopping/data/shopping_models.dart';
 import '../../shopping/data/shopping_providers.dart';
 import '../../shopping/shopping_line_format.dart';
 import '../../../util/text_case.dart';
+import '../data/event.dart' show HeadcountMode;
 import '../data/event_guest.dart' show guestStateOrder, GuestState;
 import '../data/events_providers.dart';
+import '../data/guest_invitation.dart' show guestNameWithCompanions, guestPeople;
 import '../data/guest_state.dart' show guestStateLabel;
 import '../data/menu_totals.dart';
 import '../data/serving_scale.dart';
@@ -174,12 +176,19 @@ Future<void> generateAndShareEventSummary(
   // ── Guests grouped by state ───────────────────────────────────────────────
   final guestGroups = <SummaryGuestGroup>[];
   for (final state in guestStateOrder) {
-    final names = [for (final g in guests) if (g.state == state) g.name];
-    if (names.isEmpty) continue;
-    guestGroups.add(SummaryGuestGroup(label: guestStateLabel(l10n, state), names: names));
+    final inState = [for (final g in guests) if (g.state == state) g];
+    if (inState.isEmpty) continue;
+    guestGroups.add(SummaryGuestGroup(
+      label: guestStateLabel(l10n, state),
+      names: [for (final g in inState) guestNameWithCompanions(g)],
+      people: guestPeople(inState),
+    ));
   }
-  final confirmed = guests.where((g) => g.state == GuestState.confirmat).length;
-  final overNote = confirmed > event.guestCount
+  // Spec 036: confirmed PEOPLE; the over-capacity note only applies to a manual
+  // headcount (a derived one is the confirmed people by definition).
+  final confirmed = guestPeople(guests.where((g) => g.state == GuestState.confirmat));
+  final overNote =
+      event.headcountMode == HeadcountMode.manual && confirmed > event.guestCount
       ? l10n.guestOverCapacityNotice(confirmed, event.guestCount)
       : null;
 
@@ -365,7 +374,7 @@ Future<void> generateAndShareEventSummary(
     eventExtraPhotos: eventExtras,
     headerFields: fields,
     guestGroups: guestGroups,
-    guestsTotal: guests.length,
+    guestsTotal: guestPeople(guests),
     overCapacityNote: overNote,
     dishes: summaryDishes,
     drinks: summaryDrinks,

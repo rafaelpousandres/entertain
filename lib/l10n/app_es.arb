@@ -709,5 +709,12 @@
   "aiConsentAdvice": "No escribas datos personales en la petición.",
   "aiConsentTranslation": "Aparte, cuando creas un plato, ingrediente o bebida, su nombre se envía al mismo proveedor para traducirlo.",
   "aiConsentPolicyLink": "Política de privacidad",
-  "aiConsentAccept": "Acepto, continuar"
+  "aiConsentAccept": "Acepto, continuar",
+  "guestCompanionsLabel": "Acompañantes",
+  "guestCompanionsHint": "Personas que trae este invitado y con quienes no te comunicas directamente.",
+  "guestPeopleCountLabel": "{guests} invitados · {people} personas",
+  "headcountModeManual": "Manual",
+  "headcountModeFromGuests": "Invitados confirmados",
+  "headcountDerivedHint": "Se cuenta a partir de los invitados confirmados y sus acompañantes. A ti no te cuenta: añádete a la lista si te sientas a la mesa.",
+  "addDishServingsNotSeatedHint": "Bufé u otro formato: se proponen las raciones del plato. Ajústalas si hace falta."
 }

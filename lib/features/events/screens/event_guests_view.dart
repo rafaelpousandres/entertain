@@ -149,11 +149,16 @@ class _EventGuestsViewState extends ConsumerState<EventGuestsView> {
       ),
       data: (guests) {
         final byState = groupGuestsByState(guests);
-        final confirmed = byState[GuestState.confirmat]!.length;
-        final overCapacity = isOverCapacity(
-          confirmedCount: confirmed,
-          guestCount: widget.event.guestCount,
-        );
+        // Spec 036: attendance counts people (guest + companions). The
+        // over-capacity warning only makes sense against a manual number; in
+        // `from_guests` mode the headcount IS the confirmed people.
+        final confirmed = guestPeople(byState[GuestState.confirmat]!);
+        final overCapacity =
+            widget.event.headcountMode == HeadcountMode.manual &&
+            isOverCapacity(
+              confirmedCount: confirmed,
+              guestCount: widget.event.guestCount,
+            );
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -163,7 +168,7 @@ class _EventGuestsViewState extends ConsumerState<EventGuestsView> {
               children: [
                 Text(l10n.guestsTotalLabel, style: AppTypography.sectionTitle),
                 Text(
-                  l10n.guestCountLabel(guests.length),
+                  guestsAndPeopleLabel(l10n, guests),
                   style: AppTypography.body.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -195,7 +200,7 @@ class _EventGuestsViewState extends ConsumerState<EventGuestsView> {
                   SectionHeader(
                     icon: guestStateIcon(state),
                     label: guestStateLabel(l10n, state),
-                    countLabel: l10n.guestCountLabel(byState[state]!.length),
+                    countLabel: guestsAndPeopleLabel(l10n, byState[state]!),
                     iconColor: guestStateColor(state),
                     iconRingColor: guestStateColor(state),
                     expanded: _open == state,
@@ -235,7 +240,11 @@ class _OverCapacityBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 18, color: AppColors.accentSecondary),
+          const Icon(
+            Icons.info_outline,
+            size: 18,
+            color: AppColors.accentSecondary,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -310,6 +319,17 @@ class _GuestRow extends StatelessWidget {
                       Flexible(
                         child: Text(guest.name, style: AppTypography.body),
                       ),
+                      // Spec 036 §A1 — "+N" only when the guest brings someone.
+                      if (guest.companions > 0) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          '+${guest.companions}',
+                          key: ValueKey('guest-companions-${guest.id}'),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                       if (guest.isInvited) ...[
                         const SizedBox(width: 8),
                         Icon(

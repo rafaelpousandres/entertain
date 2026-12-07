@@ -38,17 +38,30 @@ class SummaryField {
 
 /// Guests of one RSVP state, with the state's localized label and the members'
 /// names. Empty states are dropped before this is built.
+///
+/// Spec 036 §A1: a name carries "+N" when the guest brings companions, and
+/// [count] is the PEOPLE in the group (guests + companions); [people] defaults
+/// to one per name.
 class SummaryGuestGroup {
-  const SummaryGuestGroup({required this.label, required this.names});
+  const SummaryGuestGroup({
+    required this.label,
+    required this.names,
+    this.people,
+  });
   final String label;
   final List<String> names;
-  int get count => names.length;
+  final int? people;
+  int get count => people ?? names.length;
 }
 
 /// One recipe ingredient line: its measure ("2,4 kg", "3 ous") with an optional
 /// prep note appended, plus the ingredient's dietary badges.
 class SummaryIngredient {
-  const SummaryIngredient({required this.text, required this.badges, this.photo});
+  const SummaryIngredient({
+    required this.text,
+    required this.badges,
+    this.photo,
+  });
   final String text;
   final List<DietBadge> badges;
 

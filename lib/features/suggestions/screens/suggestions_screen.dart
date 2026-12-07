@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../../ui/primary_button.dart';
 import '../../events/data/events_providers.dart' show currentGroupIdProvider;
 import '../../shopping/screens/settings_screen.dart' show appVersionProvider;
 import '../data/suggestions_providers.dart';
+import '../data/suggestions_repository.dart' show suggestionPlatform;
 
 /// Suggestions box (Specification 021 Part A).
 ///
@@ -51,11 +53,14 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
       final groupId = await ref.read(currentGroupIdProvider.future);
       final userId = ref.read(currentUserIdProvider);
       final appVersion = await ref.read(appVersionProvider.future);
-      await ref.read(suggestionsRepositoryProvider).create(
+      await ref
+          .read(suggestionsRepositoryProvider)
+          .create(
             groupId: groupId,
             userId: userId,
             appVersion: appVersion,
             text: text,
+            platform: suggestionPlatform(defaultTargetPlatform),
           );
       // Refresh the counter so it reflects the row we just inserted.
       ref.invalidate(suggestionsCountProvider);

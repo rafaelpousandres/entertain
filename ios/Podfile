@@ -37,8 +37,24 @@ target 'Runner' do
 end
 
 post_install do |installer|
+  # Same floor for the Pods project itself (its own build configurations).
+  installer.pods_project.build_configurations.each do |config|
+    if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # Every pod builds for the app's own minimum (15.0). Some plugin podspecs
+    # still declare 9.0 / 13.0, which recent Xcode versions no longer support
+    # (supported range starts at 15.0) — Codemagic build 4, December 2026.
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
 
     # Spec 035 A2 — permission_handler compiles in only the permissions listed
     # as =1 here; everything the app does not use is explicitly =0 so no unused

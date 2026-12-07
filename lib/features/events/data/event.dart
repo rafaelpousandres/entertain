@@ -12,6 +12,24 @@ enum EventType { lunch, dinner, other }
 
 enum EventFormat { seated, buffet, other }
 
+/// Spec 036 §A2 — where the event's headcount comes from. In [fromGuests] the
+/// database keeps `guest_count` equal to the confirmed guests plus their
+/// companions (host not counted), so every reader of [Event.guestCount] gets
+/// the effective value.
+enum HeadcountMode { manual, fromGuests }
+
+extension HeadcountModeWire on HeadcountMode {
+  String get wire => switch (this) {
+    HeadcountMode.manual => 'manual',
+    HeadcountMode.fromGuests => 'from_guests',
+  };
+
+  static HeadcountMode parse(String? value) => switch (value) {
+    'from_guests' => HeadcountMode.fromGuests,
+    _ => HeadcountMode.manual,
+  };
+}
+
 /// Source of truth for serialising enum values into Postgres `enum` types.
 extension EventTypeWire on EventType {
   String get wire => switch (this) {
@@ -50,6 +68,7 @@ class Event {
     required this.format,
     required this.guestCount,
     required this.createdAt,
+    this.headcountMode = HeadcountMode.manual,
     this.eventDate,
     this.eventTime,
     this.locationName,
@@ -65,7 +84,12 @@ class Event {
   final DateTime? eventDate;
   final TimeOfDay? eventTime;
   final String? locationName;
+
+  /// The EFFECTIVE headcount, whatever [headcountMode] is (Spec 036 §A3).
   final int guestCount;
+
+  /// Spec 036 §A2 — manual number or derived from the confirmed guests.
+  final HeadcountMode headcountMode;
   final String? notes;
 
   /// Spec 023 §1.6 — the event-level invitation template (prefilled in the app,
@@ -84,6 +108,7 @@ class Event {
       eventTime: _parseTime(row['event_time']),
       locationName: row['location_name'] as String?,
       guestCount: (row['guest_count'] as num).toInt(),
+      headcountMode: HeadcountModeWire.parse(row['headcount_mode'] as String?),
       notes: row['notes'] as String?,
       invitationText: row['invitation_text'] as String?,
       createdAt: DateTime.parse(row['created_at'] as String),
@@ -94,7 +119,8 @@ class Event {
   /// the repository so reads stay consistent.
   static const String selectColumns =
       'id, group_id, title, type, format, event_date, event_time, '
-      'location_name, guest_count, notes, invitation_text, created_at';
+      'location_name, guest_count, headcount_mode, notes, invitation_text, '
+      'created_at';
 }
 
 DateTime? _parseDate(Object? raw) {
