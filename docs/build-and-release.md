@@ -143,6 +143,11 @@ workflow `ios-testflight` de `codemagic.yaml`, sempre engegat **a mà**.
   arxivar. Passar a 27.x és una passada pròpia i deliberada. El primer pas del
   workflow comprova la versió, i un test (`ios_build_pinning_test.dart`) impedeix
   tornar a `latest`.
+- **Data límit del pin: març 2027.** Avís d'Apple ITMS-90725 (build 5,
+  1.0.35): a partir d'abril del 2027 cal compilar amb l'SDK d'iOS 27 (Xcode 27
+  o posterior). La migració (Flutter i plugins compatibles, treure el pin a
+  26.6, verificar amb un build real) és la tanda «Migració a Xcode 27 / iOS 27
+  SDK» del backlog (§9, «Accions en curs»).
 - **Pods al mínim de l'app:** el `post_install` del `Podfile` puja a 15.0 tots
   els pods que declaren un deployment target inferior (9.0 / 13.0).
 - **Si el build falla:** el pas «Build the signed IPA» imprimeix els errors

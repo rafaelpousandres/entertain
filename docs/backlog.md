@@ -39,7 +39,7 @@
 6. **Polits i millores menors**
 7. **Limitacions conegudes**
 8. **Decisions descartades** (per no tornar-hi)
-9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026)
+9. **Higiene de dades i pendents tècnics** — grups buits (tancat); òrfenes ✅ (026); 🔄 migració a Xcode 27 / iOS 27 SDK (límit març 2027)
 10. **Fites de llançament** — Closed Testing ✅ i producció a Google Play ✅, versió iOS ✅ (App Store)
 
 ---
@@ -931,9 +931,25 @@ d'ingredient. Per això passa amb TOTS els ingredients.
 
 ## 9. Higiene de dades i pendents tècnics
 
-### ✅ Accions en curs — cap
+### 🔄 Accions en curs
 La ronda del 18/11/2026 és tancada: la revisió d'Apple es va resoldre i la versió
 iOS és publicada a l'App Store (desembre 2026).
+
+- **Migració a Xcode 27 / iOS 27 SDK — data límit: març 2027.** Apple va enviar
+  l'avís ITMS-90725 sobre el build 5 d'iOS (1.0.35): està compilat amb l'SDK
+  d'iOS 26.5 i, **a partir d'abril del 2027**, App Store Connect només acceptarà
+  apps compilades amb l'SDK d'iOS 27 o posterior (Xcode 27 o posterior). No
+  bloqueja la 1.0.35, que es queda amb Xcode 26.6. Tanda pròpia:
+  1. Pujar Flutter a una versió compatible amb Xcode 27 i comprovar que els
+     plugins (i els seus pods) compilen amb l'SDK d'iOS 27; actualitzar els
+     que calgui.
+  2. Treure el pin a 26.6 de `codemagic.yaml` i fixar la versió 27.x triada
+     (mai `latest`); actualitzar la comprovació del workflow i
+     `ios_build_pinning_test.dart`. Si canvia Flutter, canviar-lo també al
+     workflow de CI, a Codemagic i en local.
+  3. Verificar-ho amb un build real a Codemagic pujat a TestFlight i provat en
+     dispositiu.
+  Detall del pin actual: `docs/build-and-release.md` §7.
 
 ### 🔍 Cobertura de maquetació de la passada de densitat (1.0.30)
 La passada de densitat de la 1.0.30 (etiqueta→camp 6→4, padding vertical dels
