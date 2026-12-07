@@ -83,7 +83,13 @@ habituals i inofensius.
 Abans de construir: la CI del PR verda (workflow `CI` de GitHub Actions:
 `flutter analyze` + `flutter test`, Spec 036) i, en local, la mateixa suite verda.
 La porta de merge és **CI verda + validació en dispositiu** (Closed Testing a
-Android, TestFlight a iOS).
+Android, TestFlight a iOS). Des del 07/12/2026, la **protecció de branca de
+`main`** exigeix el check «analyze + test» verd per fer merge: tot canvi, també
+els de documentació, entra per PR (els administradors la poden saltar; no es fa).
+
+**Última versió:** 1.0.35 enviada a revisió a les dues botigues, 07/12/2026
+(Android 1.0.35+52 a producció, rollout 100%; iOS build 6, `dc68b96`, a App
+Review).
 
 ---
 
